@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "fledge",
+  "description": "fledge: a Flutter AI workflow for Claude Code.",
+  "owner": {
+    "name": "fledge"
+  },
+  "plugins": [
+    {
+      "name": "fledge",
+      "description": "Scaffold Flutter apps, plan features into session-sized tasks, build test-first, debrief visually, ship to the stores.",
+      "source": "./",
+      "category": "development",
+      "tags": ["flutter", "dart", "bloc", "workflow"]
+    }
+  ]
+}

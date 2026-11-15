@@ -1,0 +1,31 @@
+---
+name: verify
+description: Verify Flutter changes before calling work done - codegen, format, analyze, tests, and for UI changes a run on a device with a screenshot. Use after any code change in a fledge project.
+---
+
+# verify
+
+**No claim without fresh evidence.** "Done", "fixed", "passing" are only allowed right after running the check in this session and reading its output. Not from memory, not from an earlier run, not "should work". (Adapted from obra/superpowers `verification-before-completion`.)
+
+Run in order. Stop at the first failure, find the cause with the `debug` skill, and rerun from that step. Never weaken a test or ignore a lint to pass.
+
+1. **Codegen** (only if freezed/JSON/l10n sources changed): `fvm dart run build_runner build -d`
+2. **Format**: `fvm dart format lib test`
+3. **Analyze**: `fvm flutter analyze`. Must report no issues.
+4. **Tests**: first the test files for what changed, then the whole suite: `fvm flutter test`.
+5. **UI check** (only if widgets or flows changed). Use the app like a user would, with the **marionette** MCP tools:
+   - App not running: start the development flavor in the background on an available device or emulator (`fvm flutter run --flavor development -t lib/main_development.dart --dart-define-from-file=env/development.json`) and read the `ws://…/ws` VM service URI from its output. Connect marionette to that URI.
+   - `get_interactive_elements`, then walk the changed flow with `tap`, `enter_text`, `scroll_to`, `press_back_button`. Check each step's result, including error states.
+   - `get_logs`: no exceptions or overflow errors during the walk.
+   - `take_screenshots` of the final state, saved to `docs/features/<f>/shots/<n>-<slug>.png` for tasks (the debrief uses them). Look at each image yourself.
+   - For new screens, also check with `set_device_config`: dark mode and large text. Nothing clipped or unreadable.
+   - After code edits while the app runs: `hot_reload` (or `hot_restart` for state/init changes) instead of relaunching.
+   - The agent can't see a custom widget: it needs the Marionette configuration (`.claude/rules/architecture.md`, UI section).
+   - No device available: say so plainly. Don't claim the UI was checked.
+
+Report as a short checklist with the real result of each step, for example:
+```
+✓ analyze: no issues
+✓ tests: 42 passed
+✓ UI: login screen, screenshot docs/features/auth/shots/3-login.png
+```

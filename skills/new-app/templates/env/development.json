@@ -1,0 +1,4 @@
+{
+  "FLAVOR": "development",
+  "API_BASE_URL": "https://dev-api.example.com"
+}

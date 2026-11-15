@@ -1,0 +1,29 @@
+{
+  "description": "fledge: format, codegen, and analyze each edited Dart file; show open feature tasks at session start",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "fvm dart \"${CLAUDE_PLUGIN_ROOT}/hooks/post_edit.dart\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "fvm dart \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.dart\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
