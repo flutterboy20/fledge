@@ -18,7 +18,10 @@ Run in order. Stop at the first failure, find the cause with the `debug` skill, 
    - `get_interactive_elements`, then walk the changed flow with `tap`, `enter_text`, `scroll_to`, `press_back_button`. Check each step's result, including error states.
    - `get_logs`: no exceptions or overflow errors during the walk.
    - `take_screenshots` of the final state, saved to `docs/features/<f>/shots/<n>-<slug>.png` for tasks (the debrief uses them). Look at each image yourself.
-   - For new screens, also check with `set_device_config`: dark mode and large text. Nothing clipped or unreadable.
+   - For new screens, also check with `set_device_config`, following "App settings" in `CLAUDE.md`:
+     - Large text (`text_scale: 1.5`): always, unless CLAUDE.md says it's not supported. Nothing clipped or unreadable.
+     - Dark mode: only if CLAUDE.md says `Dark mode: supported`. No setting there: check `app.dart` for a `darkTheme`; none means skip, and say "dark mode: not supported, skipped".
+     - Reset to defaults afterwards (`text_scale: 1.0`, `dark_mode: false`).
    - After code edits while the app runs: `hot_reload` (or `hot_restart` for state/init changes) instead of relaunching. On web, Marionette's `hot_restart` fails; stop and relaunch `flutter run` instead.
    - The agent can't see a custom widget: it needs the Marionette configuration (`.claude/rules/architecture.md`, UI section).
    - No device available: say so plainly. Don't claim the UI was checked.
@@ -28,4 +31,5 @@ Report as a short checklist with the real result of each step, for example:
 ✓ analyze: no issues
 ✓ tests: 42 passed
 ✓ UI: login screen, screenshot docs/features/auth/shots/3-login.png
+✓ large text: no clipping · – dark mode: not supported, skipped
 ```

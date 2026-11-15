@@ -22,6 +22,7 @@ Run and fix what's missing before anything else:
 - Org / application id (default `com.<user>.<app_name>`)
 - Flutter version (default: the fvm global, from `fvm list`)
 - Platforms (default: android, ios)
+- Dark mode support (default: yes)
 
 ## 2. Create
 1. Run Very Good CLI through pub (works in every shell, including Git Bash on Windows where `very_good.bat` can't be called by name): `fvm dart pub global run very_good_cli:very_good create flutter_app <app_name> --description "<desc>" --org-name <org> --platforms <platforms>`. If a flag is rejected, check `... create flutter_app --help`.
@@ -41,13 +42,13 @@ fvm flutter pub add dev:build_runner dev:freezed dev:json_serializable dev:bloc_
 3. Add `homeTitle` and `homeWelcome` to every `lib/l10n/arb/*.arb` file; remove the counter keys. Regenerate l10n the way the template does (`fvm flutter gen-l10n` if there is an `l10n.yaml`).
 4. Wire it up:
    - `bootstrap.dart` is replaced by the template's copy (step 1). It starts Marionette in debug builds only, with log collection (`core/debug/agent_log.dart`) and `MarionetteDeviceConfig` (dark mode / text scale), and calls `configureDependencies()`. If the generated `bootstrap.dart` had extra setup (for example an extra observer), carry it over. Use `appLog(...)` instead of `print`/`log` in app code so agents can read it.
-   - `app/view/app.dart` is replaced by the template's copy: `MaterialApp.router` with `appRouter`, light and dark themes from `core/theme/app_theme.dart`, and the l10n delegates.
+   - `app/view/app.dart` is replaced by the template's copy: `MaterialApp.router` with `appRouter`, light and dark themes from `core/theme/app_theme.dart`, and the l10n delegates. No dark mode: remove the `darkTheme:` line and `AppTheme.dark`.
    - Each `main_<flavor>.dart` keeps calling `bootstrap`. Flavor values come from `env/<flavor>.json`.
 5. Add VS Code launch configs (`.vscode/launch.json`) for each flavor with `--dart-define-from-file=env/<flavor>.json`. Merge with the template's file if it exists.
 6. Append to `.gitignore`: `*.jks`, `*.keystore`, `android/key.properties`, `docs/features/**/shots/*.tmp`. Copy `templates/gitattributes` to `.gitattributes` (LF line endings on every OS).
 
 ## 5. Claude setup for this project
-1. Copy `templates/CLAUDE.md` to the app root; fill `{{APP_NAME}}` and `{{APP_DESCRIPTION}}`.
+1. Copy `templates/CLAUDE.md` to the app root; fill `{{APP_NAME}}`, `{{APP_DESCRIPTION}}`, and `{{DARK_MODE}}` (`supported` or `not supported`).
 2. Copy `templates/rules/*.md` to `.claude/rules/`.
 3. Install plugins for this project only:
    ```

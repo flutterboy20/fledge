@@ -16,6 +16,11 @@ Flutter (pinned in `.fvmrc`) · Cubit by default, Bloc when needed · freezed + 
 
 Flavors: `development`, `staging`, `production`. Each has `lib/main_<flavor>.dart` and `env/<flavor>.json`.
 
+## App settings
+<!-- Skills read these. Change them here when the app changes. -->
+- Dark mode: {{DARK_MODE}}
+- Large text: supported (screens must stay usable at 1.5× text scale)
+
 ## Layout
 - `lib/core/`: shared infra (network, di, router, env, storage, result, theme, widgets)
 - `lib/features/<feature>/`: `data/` (models, repository) · `cubit/` or `bloc/` · `view/` (page, view, widgets)
