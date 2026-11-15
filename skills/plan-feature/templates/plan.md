@@ -15,11 +15,23 @@ Source: {{ticket id / link, or "verbal"}}
 ## Decisions
 - {{Decision}}: {{why, one line}}
 
+## Code map
+<!-- From the Explore subagent, checked. File paths only, max ~15 lines. Build sessions start here instead of searching. -->
+- Touches: {{lib/features/x/...}}
+- Copy patterns from: {{lib/features/y/ (repository, cubit, view, tests)}}
+- Reuse: {{lib/core/widgets/error_view.dart, ...}}
+- Gotchas: {{...}}
+
 ## API
 <!-- Only the endpoints this feature uses. Delete if none. -->
 | Method | Path | Request | Response |
 |---|---|---|---|
 | {{POST}} | {{/auth/login}} | {{email, password}} | {{tokens, user}} |
+
+## Design
+<!-- Only if designs were given. Delete otherwise. One block per screen. -->
+- {{Screen}}: `docs/design/{{slug}}.md` ({{Figma frame link}})
+  - Notes beyond the design file: {{states the design doesn't show, behavior}}
 
 ## Test plan
 Types: {{unit, widget}} <!-- only what the user chose: unit · widget · golden · integration · none -->

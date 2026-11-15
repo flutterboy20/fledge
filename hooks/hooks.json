@@ -1,5 +1,5 @@
 {
-  "description": "fledge: format, codegen, and analyze each edited Dart file; show open feature tasks at session start",
+  "description": "fledge: format, codegen, analyze and rule-check each edited Dart file; run analyze + changed tests before a turn ends; show open feature tasks at session start",
   "hooks": {
     "PostToolUse": [
       {
@@ -9,6 +9,17 @@
             "type": "command",
             "command": "fvm dart \"${CLAUDE_PLUGIN_ROOT}/hooks/post_edit.dart\"",
             "timeout": 180
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "fvm dart \"${CLAUDE_PLUGIN_ROOT}/hooks/stop_gate.dart\"",
+            "timeout": 300
           }
         ]
       }

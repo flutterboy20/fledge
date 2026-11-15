@@ -32,6 +32,26 @@ lib/features/<feature>/
 ## UI
 - Page/View split: `XPage` creates the cubit, `XView` builds UI from state.
 - Use Dart 3 `switch` on sealed states in `BlocBuilder`. No `if (state is ...)` chains.
+
+### Reading state: wrap, don't assign
+Wrap the smallest subtree that needs the state in a bloc widget. Don't pull state into local variables at the top of `build`.
+- `BlocProvider` in the page (`MultiBlocProvider` for several). `BlocSelector` for one value (a flag, a count, a field): the default choice. `BlocBuilder` + `buildWhen` when the subtree switches on the whole sealed state. `BlocListener` + `listenWhen` for side effects only (navigation, snackbars, dialogs). `BlocConsumer` when one subtree needs both. `MultiBlocListener` instead of nesting listeners.
+- Not in `build`: `final state = context.watch<XCubit>().state;`, `final x = context.select(...)`, `final y = context.read<XCubit>().state.y;`. They rebuild the whole widget and hide what depends on what.
+- Fine: `context.read<XCubit>().method()` inside callbacks (calls, not state reads); `context.l10n` / `Theme.of(context)` locals.
+- A state local in `build` only when really required (for example a value the framework needs outside any widget slot). Add a one-line comment saying why.
+```dart
+BlocSelector<LoginCubit, LoginState, bool>(
+  selector: (state) => state is LoginLoading,
+  builder: (context, isLoading) => FilledButton(
+    key: const Key('login_submit'),
+    onPressed: isLoading ? null : () => context.read<LoginCubit>().submit(),
+    child: Text(context.l10n.loginSubmit),
+  ),
+)
+```
+
+### Widgets
+- Every screen that loads data handles four states: loading, empty, error, success. Use `ErrorView(failure:, onRetry:)` and `EmptyView()` from `core/widgets/`; show failures with `failure.localized(context.l10n)`, never `failure.message` (that one is for logs).
 - Strings through l10n (`context.l10n`). Colors and text styles from `Theme.of(context)`, never hardcoded.
 - Keep widgets small; extract a widget class (not a method) when a build method passes ~80 lines.
 - Give important interactive widgets a `ValueKey` (`Key('login_submit')`) so agents and tests can target them reliably.

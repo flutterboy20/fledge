@@ -22,4 +22,4 @@ Chosen tests are written first: write the failing test, run it, see it fail for 
 - One behavior per test. Name tests as sentences: `emits [loading, success] when login succeeds`.
 - Test behavior, not implementation: no asserting on private fields or call counts that don't matter.
 - Shared test helpers go in `test/helpers/` (`pumpApp` wraps l10n + theme).
-- Never weaken or delete a failing test to get green. Fix the code, or ask.
+- Never weaken or delete a failing test to get green. Fix the code, or ask. No `skip:`, `@Skip`, `anything` matchers, loosened expectations, or `// ignore:` without a reason comment above it (the post-edit hook blocks these).

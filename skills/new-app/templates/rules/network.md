@@ -14,3 +14,4 @@ paths:
 - Logging: `PrettyDioLogger` is added only in the development flavor.
 - Paths are relative (`/auth/login`); the base URL comes from `Env.apiBaseUrl`.
 - Pagination, retries, and caching only when a task asks for them.
+- API not ready yet? Build against `MockApiInterceptor` (development flavor, `"USE_MOCK_API": true` in `env/development.json`): one fixture per endpoint in `assets/mock_api/<method>_<path>.json` (`GET /users/42` → `get_users_42.json`), shaped like the real response, plus one failure fixture to check the error state. Turn the flag off once the endpoint exists. Never ship fixtures with real user data.

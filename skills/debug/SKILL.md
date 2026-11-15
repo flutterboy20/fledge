@@ -14,7 +14,8 @@ Problem: `$ARGUMENTS`
 - Read the whole error: message, stack trace, first frame in `lib/`. Note the exact text.
 - Reproduce it reliably:
   - Test failure: run that single test: `fvm flutter test <file> --plain-name "<test name>"`.
-  - App behavior: drive the flow with the **marionette** tools, then read `get_logs`. Use the Dart MCP server for runtime errors and the widget tree.
+  - App behavior: drive the flow with the **marionette** tools, then read `get_logs`. Dart MCP: `get_runtime_errors` for runtime errors; `widget_inspector` `getWidgetTree` only with `summaryOnly: true` (the full tree is huge).
+  - Looks wrong against a design (figma.com link or `docs/design/`): follow the `figma-frames` skill and compare a Design | Built pair.
 - Check recent changes: `git diff`, `git log --oneline -10` on the files involved.
 - Trace the data through the layers: view → cubit (which state was emitted?) → repository (what did `guard` return?) → Dio (request/response). Find where it first goes wrong.
 
@@ -29,16 +30,16 @@ Find similar code that works (another feature, another screen, the template in `
 
 ## 3. Test one hypothesis at a time
 - Write it down: "X fails because Y."
-- Make the smallest change or add one temporary log to prove or disprove it. One variable at a time.
+- Make the smallest change, or instrument the suspect code to prove or disprove it: `appLog('[DEBUG Class.method] ...')` with the values involved, and a temporary `try { ... } catch (e, s) { appLog('[DEBUG Class.method] failed', error: e, stackTrace: s); rethrow; }` around code that may throw. Mark every temporary line with `[DEBUG` so it's easy to find. One variable at a time.
 - Wrong? Revert that change before trying the next hypothesis.
 
 ## 4. Fix
 1. Write a test that reproduces the bug and fails (skip only if the user said no tests for this work).
-2. Fix the cause, in one place.
-3. Run the test, then the `verify` skill.
-4. Remove every temporary log.
+2. Fix the cause, in one place. If the bug was an unhandled error, the fix includes a real catch at that boundary that logs and reports (`.claude/rules/errors.md`), not just a guard against the symptom.
+3. Remove every temporary `[DEBUG` log and try/catch (`grep -rn "\[DEBUG" lib`). Keep the permanent logs and catches the rules ask for.
+4. Run the test, then the `verify` skill.
 
 **Three fixes failed?** Stop. The problem is likely in the design, not the code. Explain what you tried and what you learned, and ask the user how to proceed.
 
 ## Report
-Three lines: root cause, the fix, and how it was verified.
+Three lines: root cause, the fix, and how it was verified. Then: "Left uncommitted for your review. Suggested: `fix(<scope>): <what>`". Don't commit.

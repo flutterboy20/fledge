@@ -16,12 +16,20 @@ The user can give any of these, in the arguments or in the next message (text, p
 - **Ticket**: the requirement as written (Jira/Linear/GitHub text, acceptance criteria).
 - **Developer context**: how they want it built, constraints, API docs or sample responses, designs, things to avoid.
 - **Test cases**: specific scenarios they want covered.
+- **Designs**: Figma links (frames), screenshots or sketches.
 
 If only a feature name was given, ask once: "Paste the ticket, any developer context, and test cases you want covered (or say 'none')." Keep their words: the ticket's acceptance criteria and their test cases go into the files nearly verbatim.
 
 ## 2. Understand
-- Read `CLAUDE.md` and skim the code the feature will touch (existing features, `lib/core/`).
-- If `docs/features/<feature>/` already exists, stop and ask: extend it, or start over?
+- Read `CLAUDE.md`. If `docs/features/<feature>/` already exists, stop and ask: extend it, or start over?
+- **Code map** (skip in a fresh app with no features yet; then `lib/core/` is the map): send the `Explore` subagent (thoroughness "medium") so the searching stays out of this session. Ask it for at most 15 lines, file paths only, no code:
+  - files and folders this feature will touch or sit next to
+  - the closest existing feature to copy patterns from (repository, cubit, view, tests)
+  - `lib/core/` pieces to reuse (widgets, network, storage)
+  - gotchas it saw (odd patterns, missing pieces, TODOs in the area)
+  Check one or two of its claims yourself. Wrong or vague? Re-run it with sharper questions instead of planning on it. The result goes into the plan's **Code map** section.
+- **Figma links** (only the linked frames): follow the `figma-frames` skill. It caches each frame in `docs/design/<slug>.md` + `.png`. The plan's **Design** section lists those files per screen, so build sessions read them instead of calling Figma again.
+- **API not ready?** Plan the first task against `MockApiInterceptor` fixtures (`.claude/rules/network.md`), with a later task to switch to the real endpoint.
 
 ## 3. Grill (short)
 Ask questions **one at a time** until every decision that changes the code is made. Rules:
@@ -49,13 +57,13 @@ Write only what was chosen. Never add test types or scenarios the user didn't pi
 
 ## 6. Write the files
 Create `docs/features/<feature>/` with, based on `${CLAUDE_SKILL_DIR}/templates/`:
-- `<feature>_plan.md`: goal, source (ticket link/id), scope in/out, decisions with one-line reasons, API table, test plan, risks.
+- `<feature>_plan.md`: goal, source (ticket link/id), scope in/out, decisions with one-line reasons, code map, API table, design (if any), test plan, risks.
 - `<feature>_tasks.md`: the numbered tasks.
 - `<feature>_tracker.md`: one table row per task, all `todo`.
 
 Keep the plan under ~40 lines and each task under ~6 lines. Use `<feature>` in snake_case for file names.
 
-## 7. Confirm and commit
-1. Show the task list (number, title, tests, depends on) and ask: "Approve the plan?"
-2. On approval: create branch `feat/<feature>` from the current branch (if git is set up), then `git add docs/features/<feature>` and commit `docs(<feature>): plan feature`.
+## 7. Confirm
+1. Show the task list (number, title, tests, depends on), then **"Check these before approving"**: the 2-3 riskiest assumptions or decisions in the plan, one line each: what we assumed, and what breaks if it's wrong (for example: "API returns the user in the login response; if not, task #2 needs an extra `/me` call"). A wrong plan line costs far more than a wrong code line, so this is where your review matters most. Then ask: "Approve the plan?"
+2. On approval: create branch `feat/<feature>` from the current branch (if git is set up). **Don't commit**: the plan files stay uncommitted for review. Suggest the message `docs(<feature>): plan feature` and commit only if the user asks.
 3. End with: "Next: start a new session and run `/fledge:next-task <feature>`."

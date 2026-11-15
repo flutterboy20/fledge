@@ -1,7 +1,7 @@
 {
   "name": "fledge",
   "displayName": "fledge",
-  "version": "0.1.2",
+  "version": "0.3.0",
   "description": "Flutter AI workflow: scaffold apps, plan features into session-sized tasks, build test-first, debrief visually, and ship to the stores. Cubit/Bloc, freezed, Dio, go_router.",
   "license": "MIT",
   "keywords": ["flutter", "dart", "bloc", "cubit", "workflow", "tdd"],
@@ -9,6 +9,10 @@
     "marionette": {
       "command": "dart",
       "args": ["pub", "global", "run", "marionette_mcp"]
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
     }
   }
 }

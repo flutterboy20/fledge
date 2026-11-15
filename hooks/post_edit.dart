@@ -1,8 +1,11 @@
 // fledge PostToolUse hook: after Claude edits a .dart file, auto-fix and
-// format it, regenerate freezed/json code when needed, and analyze it.
+// format it, regenerate freezed/json code when needed, analyze it, and run
+// the fledge rule checks (lib/checks.dart).
 // Problems go to stderr with exit code 2, which Claude sees and fixes.
 import 'dart:convert';
 import 'dart:io';
+
+import 'lib/checks.dart';
 
 Future<void> main() async {
   final Object? input;
@@ -16,14 +19,16 @@ Future<void> main() async {
 
   if (path == null ||
       !path.endsWith('.dart') ||
-      path.endsWith('.g.dart') ||
-      path.endsWith('.freezed.dart') ||
+      !isCheckable(path) ||
       !File(path).existsSync()) {
     exit(0);
   }
 
   final root = _packageRoot(File(path).parent);
-  if (root == null) exit(0);
+  if (root == null) {
+    _checkRules(path, null); // No package: rule checks only.
+    exit(0);
+  }
 
   final dart = Platform.resolvedExecutable;
   // Auto-fix what the linter can fix itself, then format.
@@ -31,9 +36,8 @@ Future<void> main() async {
   await Process.run(dart, ['format', path], workingDirectory: root);
 
   final source = File(path).readAsStringSync();
-  final needsCodegen = RegExp(
-    r'''part\s+['"][^'"]+\.(freezed|g)\.dart['"]''',
-  ).hasMatch(source);
+  final needsCodegen = RegExp(r'''part\s+['"][^'"]+\.(freezed|g)\.dart['"]''')
+      .hasMatch(source);
   if (needsCodegen) {
     final gen = await Process.run(dart, [
       'run',
@@ -58,7 +62,26 @@ Future<void> main() async {
     stderr.writeln(_tail('${analyze.stdout}'));
     exit(2);
   }
+  _checkRules(path, root);
   exit(0);
+}
+
+/// Exits with code 2 when the file breaks a fledge rule.
+void _checkRules(String path, String? root) {
+  // Rules match on the path inside the package (lib/..., test/...).
+  final abs = File(path).absolute.path;
+  final rel = root != null && abs.startsWith(root)
+      ? abs.substring(root.length + 1)
+      : path;
+  final findings = checkSource(rel, File(path).readAsStringSync());
+  if (findings.isEmpty) return;
+  stderr
+    ..writeln(
+      'fledge rule check found issues in $path (fix them now, or add '
+      '`// fledge:allow` with a reason if the rule truly does not fit):',
+    )
+    ..writeln(findings.join('\n'));
+  exit(2);
 }
 
 /// Nearest folder above [dir] that has a pubspec.yaml.

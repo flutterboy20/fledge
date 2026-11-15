@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:{{PACKAGE}}/core/debug/agent_log.dart';
+import 'package:{{PACKAGE}}/core/debug/error_reporter.dart';
 import 'package:{{PACKAGE}}/core/di/injection.dart';
 
 class AppBlocObserver extends BlocObserver {
@@ -18,11 +19,7 @@ class AppBlocObserver extends BlocObserver {
 
   @override
   void onError(BlocBase<dynamic> bloc, Object error, StackTrace stackTrace) {
-    appLog(
-      'onError(${bloc.runtimeType})',
-      error: error,
-      stackTrace: stackTrace,
-    );
+    reportError(error, stackTrace, reason: '[${bloc.runtimeType}] onError');
     super.onError(bloc, error, stackTrace);
   }
 }
@@ -42,8 +39,18 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) {
         WidgetsFlutterBinding.ensureInitialized();
       }
 
+      // Uncaught errors: framework (build, layout, paint) and async/platform.
       FlutterError.onError = (details) {
-        appLog(details.exceptionAsString(), stackTrace: details.stack);
+        reportError(
+          details.exception,
+          details.stack ?? StackTrace.current,
+          reason: '[FlutterError] ${details.context ?? 'framework error'}',
+          fatal: true,
+        );
+      };
+      PlatformDispatcher.instance.onError = (error, stack) {
+        reportError(error, stack, reason: 'Uncaught async error', fatal: true);
+        return true;
       };
 
       Bloc.observer = const AppBlocObserver();

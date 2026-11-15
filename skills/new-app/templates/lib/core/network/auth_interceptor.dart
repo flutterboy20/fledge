@@ -80,6 +80,7 @@ class AuthInterceptor extends QueuedInterceptor {
       ..extra[_retriedKey] = true;
     try {
       handler.resolve(await _retryDio.fetch<dynamic>(options));
+      // fledge:allow - passed on to guard(), which logs and reports it.
     } on DioException catch (e) {
       handler.next(e);
     }

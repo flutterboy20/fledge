@@ -31,12 +31,23 @@ Check each item against the actual project files. Store requirements change: whe
 - [ ] No secrets in `env/*.json` or source (they ship in the binary)
 - [ ] Dio logging off outside development; no `print`/debug output
 - [ ] `MarionetteBinding` initialized only under `kDebugMode`
-- [ ] Crashlytics initialized for production; a test crash reached the Firebase console
+- [ ] Crash tool (Crashlytics / Sentry / Datadog) wired into `reportError` `_send` and initialized for production; a test error reached its console
+- [ ] No empty `catch` blocks; catches log and report per `.claude/rules/errors.md`
+- [ ] `USE_MOCK_API` absent or false in `env/staging.json` and `env/production.json`
 - [ ] `fvm flutter analyze` clean, `fvm flutter test` green
+
+## Security basics (OWASP MASVS, short)
+- [ ] Release builds use `--obfuscate --split-debug-info` and symbols are uploaded to the crash tool (`/fledge:release`)
+- [ ] Tokens only in `TokenStorage` (secure storage); nothing sensitive in `shared_preferences` or files
+- [ ] HTTPS only: every `env/*.json` base URL is `https://`; no cleartext exceptions in `network_security_config.xml` / ATS
+- [ ] No tokens, passwords or personal data in logs (`appLog` is debug-only, `reportError` reasons carry no personal data)
+- [ ] `android:allowBackup="false"` (or backup rules that exclude secure data); `android:debuggable` not set
+- [ ] Exported Android components (`android:exported="true"`) are only the ones that must be; deep links validated before navigating
+- [ ] Business rules and secrets live on the server, not in the app
 
 ## Store listing and policy
 - [ ] Privacy policy URL (public, matches what the app collects)
-- [ ] Play Data safety form and App Store privacy labels match actual data use (Crashlytics counts)
+- [ ] Play Data safety form and App Store privacy labels match actual data use (the crash tool counts)
 - [ ] Content rating questionnaire done
 - [ ] Short + full description, category, contact email
 - [ ] If the app has accounts: in-app account deletion path, and a test account for reviewers

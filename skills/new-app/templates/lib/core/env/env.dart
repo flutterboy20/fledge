@@ -6,6 +6,9 @@ enum Flavor { development, staging, production }
 abstract final class Env {
   static const apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
+  /// Development flavor only: answer requests from `assets/mock_api/`.
+  static const useMockApi = bool.fromEnvironment('USE_MOCK_API');
+
   static const _flavor = String.fromEnvironment(
     'FLAVOR',
     defaultValue: 'development',

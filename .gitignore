@@ -1,3 +1,5 @@
 .dart_tool/
 .DS_Store
 *.tmp
+evals/results/
+.impeccable/hook.cache.json

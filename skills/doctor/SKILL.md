@@ -1,0 +1,48 @@
+---
+name: doctor
+description: Check a fledge Flutter app and this machine - toolchain, PATH, MCP servers, plugin version, rule checks - and bring the app's copied rules, core files, settings and CI up to date with the current fledge templates, keeping project-specific lines. Never commits.
+argument-hint: "[--check-only]"
+disable-model-invocation: true
+---
+
+# doctor
+
+Arguments: `$ARGUMENTS` (`--check-only`: report, change nothing).
+
+Templates: `${CLAUDE_SKILL_DIR}/../new-app/templates/`. Run every check for real; never mark one from memory.
+
+## 1. Machine and project
+| Check | How | Fix hint |
+|---|---|---|
+| fvm, Flutter pinned | `fvm --version`, `.fvmrc`, `fvm flutter --version` | `fvm use <version>` |
+| `dart` for MCP servers | `where dart` / `which dart` resolves to a real `dart.exe` (Windows: `...\fvm\default\bin\cache\dart-sdk\bin`) | README "Once per machine" |
+| Global tools | `fvm dart pub global list` has `very_good_cli`, `marionette_mcp`, `marionette_cli` | `fvm dart pub global activate <name>` |
+| ffmpeg (demo) | `ffmpeg -version` | `winget install ffmpeg` / `brew install ffmpeg` |
+| Gitignore | `.gitignore` has `docs/**/demo/*.webm`, `.marionette/` | append them |
+| Plugins | `claude plugin list` shows `fledge` and `dart-flutter` for this project; fledge version vs `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json` | `claude plugin marketplace update fledge`, then `claude plugin update fledge@fledge` |
+| Rule checks | `fvm dart "${CLAUDE_SKILL_DIR}/../../hooks/check.dart" --strict` | fix, or `// fledge:allow <reason>` |
+| Analyze, tests | `fvm flutter analyze`, `fvm flutter test` | `debug` skill |
+| Crash tool | CLAUDE.md "Project notes" has `Crash tool:`; `_send` in `lib/core/debug/error_reporter.dart` calls an SDK | `new-app` step 7 |
+
+## 2. Drift from the templates
+Compare the app's copies with the templates (replace `{{PACKAGE}}` with the app's package name before comparing):
+- `.claude/rules/*.md` vs `templates/rules/*.md` (missing files too)
+- `lib/core/**` and `lib/bootstrap.dart` vs `templates/lib/` (only files that exist in the templates)
+- `.claude/settings.json` `permissions` vs `templates/claude-settings.json`
+- `CLAUDE.md` structure vs `templates/CLAUDE.md` (its `<important if>` blocks). On sync, adopt the template's structure but keep the app's name, description, settings values and every Project note.
+- `.github/PULL_REQUEST_TEMPLATE.md` vs `templates/github/pull_request_template.md`; `.github/workflows/main.yaml` `flutter_version` matches `.fvmrc` (see `new-app` step 4)
+- `.gitattributes` vs `templates/gitattributes`
+
+For each file that differs, show a short summary (what the template adds or changes), not the whole diff.
+
+## 3. Sync (skip with `--check-only`)
+Ask once: "Update these files to the current templates?" (list them). On yes:
+- **Rules**: take the template's text, then re-add every project-specific line the app added (lines from the Learn step, project notes). When unsure whether a line is project-specific, keep it and say so.
+- **Core code**: apply the template's changes but keep app changes (extra interceptors, registrations, routes). Never overwrite `injection.dart` registrations or `app_router.dart` routes.
+- **Settings**: merge `permissions` entries; keep everything else (`enabledPlugins`, the user's own rules).
+- **New files** (CI, PR template, new rules, new core files): copy as is.
+- New core files that need l10n keys or assets (see `new-app` steps 3 and 4): add those too.
+Then run `fvm dart run build_runner build -d` if needed, `fvm flutter analyze`, `fvm flutter test`. Fix what the sync broke.
+
+## 4. Report
+One table: check · ✓ / ✗ / needs you · one-line evidence or fix. Then the files changed (`git status --short`). **Don't commit**; suggest `chore: sync fledge templates` and commit only if the user asks.

@@ -1,16 +1,15 @@
-import 'dart:developer' as developer;
-
 import 'package:flutter/foundation.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 
 /// Debug-only sink that lets AI agents read app logs through Marionette
-/// (`get_logs`). Wired up in `bootstrap.dart`.
+/// (`get_logs`). Wired up in `bootstrap.dart`: every `print` in the app zone,
+/// including `debugPrint`, lands here.
 final PrintLogCollector agentLogCollector = PrintLogCollector();
 
-/// App-wide log call: DevTools/console always, Marionette in debug builds.
+/// App-wide debug log. Uses `debugPrint`, in debug builds only: release
+/// builds print nothing. Prefix messages with `[Class.method]`.
 void appLog(String message, {Object? error, StackTrace? stackTrace}) {
-  developer.log(message, error: error, stackTrace: stackTrace);
-  if (kDebugMode) {
-    agentLogCollector.addLog(error == null ? message : '$message: $error');
-  }
+  if (!kDebugMode) return;
+  debugPrint(error == null ? message : '$message: $error');
+  if (stackTrace != null) debugPrint('$stackTrace');
 }

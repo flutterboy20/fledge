@@ -1,0 +1,644 @@
+<title>fledge Field Manual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column (max 1080px) with a sticky section rail; diagrams scroll inside their own boxes on phones. */
+:root {
+  --bg: #F4F6F9;
+  --surface: #FFFFFF;
+  --ink: #0E1A2B;
+  --muted: #586579;
+  --line: #D9E0EA;
+  --sky: #0A5FC2;
+  --sky-soft: #E2EDFB;
+  --wing: #8F5205;
+  --wing-soft: #FBEFDC;
+  --ok: #1D7F46;
+  --bad: #B23B2A;
+  --code-bg: #EEF2F7;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A111E; --surface: #111A2A; --ink: #E6ECF5; --muted: #98A5B8; --line: #23314A;
+    --sky: #6AAAF6; --sky-soft: #142A4A; --wing: #EFAE4E; --wing-soft: #2D2210;
+    --ok: #52C485; --bad: #F08470; --code-bg: #172238; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A111E; --surface: #111A2A; --ink: #E6ECF5; --muted: #98A5B8; --line: #23314A;
+  --sky: #6AAAF6; --sky-soft: #142A4A; --wing: #EFAE4E; --wing-soft: #2D2210;
+  --ok: #52C485; --bad: #F08470; --code-bg: #172238; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1080px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+code { background: var(--code-bg); padding: 0.15em 0.45em; border-radius: 4px; }
+a { color: var(--sky); }
+:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; border-radius: 4px; }
+.eyebrow { font: 600 0.75rem/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sky); }
+.lede { color: var(--muted); font-size: 1.05rem; }
+
+/* nav */
+nav.rail {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+nav.rail .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+nav.rail a {
+  flex: none; text-decoration: none; color: var(--muted); font: 500 0.85rem/1 var(--f-body);
+  padding: 7px 10px; border-radius: 999px;
+}
+nav.rail a:hover { color: var(--ink); background: var(--sky-soft); }
+nav.rail .brand { color: var(--ink); font: 800 0.95rem/1 var(--f-display); padding-right: 14px; }
+
+section { padding-block: 64px 8px; display: grid; gap: 22px; scroll-margin-top: 56px; }
+.head { display: grid; gap: 10px; }
+
+/* hero */
+.hero { padding-block: 56px 12px; display: grid; gap: 18px; }
+.hero h1 { font-size: clamp(3rem, 9vw, 5.6rem); font-weight: 800; letter-spacing: -0.035em; line-height: 0.95; }
+.hero h1 span { color: var(--sky); }
+.hero .def { font: 400 0.95rem/1.5 var(--f-mono); color: var(--muted); }
+.hero .thesis { font: 600 clamp(1.15rem, 2.4vw, 1.45rem)/1.35 var(--f-display); max-width: 40ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.fact { font: 500 0.8rem/1 var(--f-mono); padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--muted); }
+.fact b { color: var(--ink); font-weight: 600; }
+
+/* route map */
+.route { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+.route svg { display: block; min-width: 860px; width: 100%; height: auto; }
+.route .rail-line { stroke: var(--sky); stroke-width: 4; fill: none; stroke-linecap: round; }
+.route .side-line { stroke: var(--wing); stroke-width: 2.5; fill: none; stroke-dasharray: 6 6; }
+.route .help-line { stroke: var(--line); stroke-width: 2; fill: none; }
+.route .stop { cursor: pointer; }
+.route .stop circle { fill: var(--surface); stroke: var(--sky); stroke-width: 3; transition: r .15s; }
+.route .stop.side circle { stroke: var(--wing); }
+.route .stop.help circle { stroke: var(--muted); stroke-width: 2; }
+.route .stop:hover circle, .route .stop:focus circle { fill: var(--sky-soft); }
+.route .stop:focus { outline: none; }
+.route .stop:focus-visible circle { stroke-width: 5; }
+.route text { fill: var(--ink); font: 600 13px var(--f-mono); }
+.route text.sub { fill: var(--muted); font: 400 11.5px var(--f-body); }
+.route text.tag { fill: var(--muted); font: 600 10px var(--f-mono); letter-spacing: .1em; }
+.route-note { color: var(--muted); font-size: .88rem; }
+
+/* problem / answer */
+.pairs { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.pair { display: grid; grid-template-columns: 1fr 1.4fr; border-top: 1px solid var(--line); }
+.pair:first-child { border-top: 0; }
+.pair > div { padding: 16px 18px; min-width: 0; }
+.pair .prob { color: var(--muted); border-right: 1px solid var(--line); }
+.pair .prob b { color: var(--bad); font-weight: 600; display: block; font-size: .78rem; font-family: var(--f-mono); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+.pair .ans b { color: var(--ok); font-weight: 600; display: block; font-size: .78rem; font-family: var(--f-mono); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+@media (max-width: 640px) { .pair { grid-template-columns: 1fr; } .pair .prob { border-right: 0; border-bottom: 1px dashed var(--line); } }
+
+/* anatomy */
+.anatomy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.part { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.part .when { font: 600 .72rem/1.3 var(--f-mono); color: var(--wing); letter-spacing: .06em; text-transform: uppercase; }
+.part ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: .92rem; }
+.part li { margin: 2px 0; }
+.core { grid-column: 1 / -1; background: var(--sky-soft); border-color: transparent; text-align: center; padding: 14px; font: 600 1rem var(--f-display); }
+.core small { display: block; font: 400 .85rem var(--f-body); color: var(--muted); }
+@media (max-width: 860px) { .anatomy { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .anatomy { grid-template-columns: 1fr; } }
+
+/* journey */
+.journey { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.sess { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 8px; align-content: start; font-size: .9rem; min-width: 0; }
+.sess .n { font: 600 .72rem var(--f-mono); color: var(--muted); letter-spacing: .08em; }
+.sess .cmd { font: 600 .85rem var(--f-mono); color: var(--sky); }
+.sess .io { color: var(--muted); font-size: .84rem; }
+.sess .io b { color: var(--ink); font-weight: 600; }
+.files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.file { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; }
+.file .fname { font: 600 .8rem var(--f-mono); padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--code-bg); }
+.file pre { margin: 0; padding: 12px; font: 400 .76rem/1.55 var(--f-mono); white-space: pre-wrap; color: var(--muted); }
+.file pre b { color: var(--ink); font-weight: 600; }
+@media (max-width: 760px) { .files { grid-template-columns: 1fr; } }
+
+/* explorer */
+.explorer { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; align-items: start; }
+.tabs { display: grid; gap: 4px; position: sticky; top: 64px; }
+.tabs .grp { font: 600 .7rem var(--f-mono); color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin: 10px 0 2px 8px; }
+.tabs .grp:first-child { margin-top: 0; }
+.tabs button {
+  all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; align-items: center;
+  padding: 8px 10px; border-radius: 8px; font: 500 .88rem var(--f-mono); color: var(--ink);
+}
+.tabs button:hover { background: var(--sky-soft); }
+.tabs button[aria-selected="true"] { background: var(--sky); color: var(--surface); }
+.tabs button:focus-visible { outline: 2px solid var(--sky); }
+.tabs .auto { font: 600 .62rem var(--f-mono); padding: 3px 8px; border-radius: 4px; background: var(--wing-soft); color: var(--wing); }
+.tabs button[aria-selected="true"] .auto { background: var(--surface); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; gap: 16px; min-width: 0; }
+.panel .cmdline { font: 600 1.05rem var(--f-mono); color: var(--sky); overflow-wrap: anywhere; }
+.panel .who { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 .75rem var(--f-mono); padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip.on { border-color: var(--wing); color: var(--wing); }
+.panel ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.panel .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel .box { background: var(--code-bg); border-radius: 8px; padding: 12px 14px; font-size: .92rem; min-width: 0; }
+.panel .box h4 { margin: 0 0 4px; font: 600 .72rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 760px) {
+  .explorer { grid-template-columns: 1fr; }
+  .tabs { position: static; display: flex; flex-wrap: wrap; }
+  .tabs .grp { width: 100%; }
+  .panel .cols { grid-template-columns: 1fr; }
+}
+
+/* pipeline */
+.pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pipe .st { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font: 500 .85rem var(--f-mono); }
+.pipe .st.end { border-color: var(--bad); color: var(--bad); }
+.pipe .ar { color: var(--muted); }
+.guards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card p { color: var(--muted); font-size: .94rem; }
+.rulechips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rulechips span { font: 500 .74rem var(--f-mono); padding: 5px 10px; border-radius: 6px; background: var(--code-bg); }
+@media (max-width: 760px) { .guards { grid-template-columns: 1fr; } }
+
+/* evidence */
+.media { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; min-width: 0; }
+figure img { display: block; width: 100%; height: auto; background: #F2F2F2; }
+figcaption { padding: 10px 12px; font-size: .84rem; color: var(--muted); border-top: 1px solid var(--line); }
+figcaption b { color: var(--ink); font-family: var(--f-mono); font-size: .8rem; }
+.span2 { grid-column: 1 / -1; }
+@media (max-width: 760px) { .media { grid-template-columns: 1fr; } }
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 .72rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+td.ok { color: var(--ok); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.flowsteps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fs { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 14px; font-size: .9rem; min-width: 0; }
+.fs b { display: block; font-family: var(--f-mono); font-size: .82rem; margin-bottom: 4px; color: var(--wing); }
+.fs span { color: var(--muted); }
+@media (max-width: 760px) { .flowsteps { grid-template-columns: 1fr 1fr; } }
+
+/* tokens */
+.cost { display: grid; gap: 10px; }
+.crow { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.crow .lvl { display: flex; gap: 4px; margin-top: 6px; }
+.crow .lvl i { width: 22px; height: 8px; border-radius: 2px; background: var(--line); }
+.crow .lvl i.f { background: var(--wing); }
+.crow p { color: var(--muted); font-size: .92rem; }
+@media (max-width: 640px) { .crow { grid-template-columns: 1fr; } }
+
+/* lineage */
+.lineage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.src { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.src .who { font: 600 .72rem var(--f-mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.src .took { font-size: .92rem; }
+.src .lives { font: 400 .78rem var(--f-mono); color: var(--sky); overflow-wrap: anywhere; }
+.src.align { border-style: dashed; }
+@media (max-width: 860px) { .lineage { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .lineage { grid-template-columns: 1fr; } }
+.left-out { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; padding: 0; margin: 0; list-style: none; }
+.left-out li { padding-left: 18px; position: relative; color: var(--muted); font-size: .92rem; }
+.left-out li::before { content: "×"; position: absolute; left: 0; color: var(--bad); font-weight: 700; }
+.left-out b { color: var(--ink); font-weight: 600; }
+@media (max-width: 640px) { .left-out { grid-template-columns: 1fr; } }
+
+/* versions */
+.versions { display: grid; gap: 0; border-left: 2px solid var(--line); margin-left: 8px; }
+.ver { position: relative; padding: 0 0 18px 22px; display: grid; gap: 4px; }
+.ver::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--sky); }
+.ver.now::before { background: var(--sky); }
+.ver .v { font: 700 .95rem var(--f-mono); }
+.ver .v small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+.ver p { color: var(--muted); font-size: .93rem; }
+.evals { display: grid; gap: 8px; }
+.erow { display: grid; grid-template-columns: 130px 1fr auto; gap: 12px; align-items: center; font-size: .88rem; }
+.erow .name { font-family: var(--f-mono); font-size: .8rem; }
+.dots { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.dots i.p { background: var(--ok); }
+.dots i.f { background: transparent; border: 2px solid var(--bad); }
+.dots .gap { width: 10px; }
+.erow .res { font: 600 .78rem var(--f-mono); color: var(--ok); }
+
+/* pitch */
+.pitch { background: var(--ink); color: var(--bg); border-radius: 14px; padding: 26px; display: grid; gap: 14px; }
+.pitch .eyebrow { color: var(--wing-soft); }
+.pitch blockquote { margin: 0; font: 500 clamp(1.05rem, 2.2vw, 1.3rem)/1.5 var(--f-display); max-width: 62ch; }
+.pitch button { justify-self: start; all: unset; cursor: pointer; font: 600 .8rem var(--f-mono); padding: 8px 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--bg) 40%, transparent); }
+.pitch button:focus-visible { outline: 2px solid var(--wing-soft); }
+.why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .why { grid-template-columns: 1fr; } }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 16px; }
+details + details { margin-top: 8px; }
+summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
+details p { padding-bottom: 14px; color: var(--muted); }
+footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; display: grid; gap: 6px; }
+</style>
+
+<nav class="rail" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">fledge</a>
+    <a href="#what">What it is</a>
+    <a href="#anatomy">Anatomy</a>
+    <a href="#journey">A feature's life</a>
+    <a href="#skills">Skills</a>
+    <a href="#guards">Guardrails</a>
+    <a href="#evidence">PR evidence</a>
+    <a href="#tokens">Tokens</a>
+    <a href="#lineage">Research</a>
+    <a href="#better">How it got better</a>
+    <a href="#pitch">Pitch</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<header class="hero" id="top">
+  <div class="def">fledge (v.): when a young bird grows its wings and leaves the nest</div>
+  <h1>fledge<span>.</span></h1>
+  <p class="thesis">A Claude Code plugin that takes a Flutter app from empty folder to the Play Store, one small, verified session at a time.</p>
+  <div class="facts">
+    <span class="fact"><b>13</b> skills</span>
+    <span class="fact"><b>3</b> hooks</span>
+    <span class="fact"><b>7</b> rule files</span>
+    <span class="fact"><b>2</b> agents</span>
+    <span class="fact"><b>15</b> automatic rule checks</span>
+    <span class="fact"><b>3</b> evals</span>
+    <span class="fact">v<b>0.3.0</b></span>
+  </div>
+  <div class="route" role="group" aria-label="fledge route map. Select a stop to open that skill.">
+    <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg">
+      <text class="tag" x="24" y="30">MAIN ROUTE</text>
+      <path class="rail-line" d="M60 92 H940"/>
+      <path class="side-line" d="M60 190 C 260 190, 380 190, 470 120"/>
+      <path class="help-line" d="M300 92 V170 M470 92 V170 M560 92 V170"/>
+      <text class="tag" x="24" y="226">SIDE ROUTE · ANY TIME</text>
+
+      <g class="stop" tabindex="0" data-skill="new-app"><circle cx="60" cy="92" r="11"/><text x="60" y="66" text-anchor="middle">new-app</text><text class="sub" x="60" y="124" text-anchor="middle">scaffold</text></g>
+      <g class="stop" tabindex="0" data-skill="plan-feature"><circle cx="180" cy="92" r="11"/><text x="180" y="66" text-anchor="middle">plan-feature</text><text class="sub" x="180" y="124" text-anchor="middle">3 small files</text></g>
+      <g class="stop" tabindex="0" data-skill="next-task"><circle cx="300" cy="92" r="11"/><text x="300" y="66" text-anchor="middle">next-task ↺</text><text class="sub" x="330" y="124" text-anchor="start">1 task / session</text></g>
+      <g class="stop" tabindex="0" data-skill="verify"><circle cx="470" cy="92" r="11"/><text x="470" y="66" text-anchor="middle">verify</text></g>
+      <g class="stop" tabindex="0" data-skill="demo"><circle cx="560" cy="92" r="11"/><text x="560" y="66" text-anchor="middle">demo</text></g>
+      <g class="stop" tabindex="0" data-skill="pr"><circle cx="650" cy="92" r="11"/><text x="650" y="66" text-anchor="middle">pr</text></g>
+      <g class="stop" tabindex="0" data-skill="debrief"><circle cx="740" cy="92" r="11"/><text x="740" y="66" text-anchor="middle">debrief</text></g>
+      <g class="stop" tabindex="0" data-skill="store-ready"><circle cx="840" cy="92" r="11"/><text x="840" y="66" text-anchor="middle">store-ready</text></g>
+      <g class="stop" tabindex="0" data-skill="release"><circle cx="940" cy="92" r="11"/><text x="940" y="66" text-anchor="middle">release</text><text class="sub" x="940" y="124" text-anchor="middle">ship</text></g>
+
+      <g class="stop side" tabindex="0" data-skill="ticket"><circle cx="60" cy="190" r="10"/><text x="80" y="195">ticket</text><text class="sub" x="134" y="195">bug · design · enhancement</text></g>
+      <g class="stop help" tabindex="0" data-skill="debug"><circle cx="300" cy="170" r="8"/><text x="300" y="195" text-anchor="middle">debug</text></g>
+      <g class="stop help" tabindex="0" data-skill="figma-frames"><circle cx="470" cy="170" r="8"/><text x="470" y="195" text-anchor="middle">figma-frames</text></g>
+      <g class="stop help" tabindex="0" data-skill="doctor"><circle cx="560" cy="170" r="8"/><text x="575" y="175">doctor</text></g>
+    </svg>
+  </div>
+  <p class="route-note">Blue: the main route a feature travels. Amber dashes: small work that joins at verify. Grey: helpers called from the stops above them. Select any stop to open its guide below.</p>
+</header>
+
+<section id="what">
+  <div class="head">
+    <div class="eyebrow">What it is</div>
+    <h2>AI writes Flutter fast. fledge keeps it from drifting.</h2>
+    <p class="lede">Long agent sessions lose context, big specs go stale, and "it works" often means "it compiled". Each fledge piece answers one of those failures.</p>
+  </div>
+  <div class="pairs">
+    <div class="pair"><div class="prob"><b>Drift</b>A 40-page spec is stale by task three, and the agent rereads all of it every session.</div><div class="ans"><b>Three short files</b>Each feature gets a plan (decisions), tasks (what to build) and a tracker (status plus a two-line handoff note per task). Every session reads only those and the code.</div></div>
+    <div class="pair"><div class="prob"><b>Context rot</b>One long session forgets what it decided an hour ago.</div><div class="ans"><b>One task per fresh session</b><code>next-task</code> builds one vertical slice, writes the handoff note and stops. The next session starts clean.</div></div>
+    <div class="pair"><div class="prob"><b>Claims without proof</b>"Fixed" from memory. Tests weakened until they pass.</div><div class="ans"><b>Evidence, enforced by code</b>Hooks analyze and test before a turn may end. A rule check blocks skipped tests and silent catches. UI is checked by driving the real app.</div></div>
+    <div class="pair"><div class="prob"><b>Style drift</b>Every file uses a different pattern for state, errors and logging.</div><div class="ans"><b>Your conventions as rules</b>BlocSelector wrapping, <code>catch (e, s)</code> + <code>reportError</code>, theme colors only. They're written in rule files and checked on every edit.</div></div>
+    <div class="pair"><div class="prob"><b>Surprise commits</b>The agent commits and pushes work you never looked at.</div><div class="ans"><b>You review first</b>Nothing is committed or pushed without your yes. The diff stays in your IDE and every reply suggests a commit message.</div></div>
+  </div>
+</section>
+
+<section id="anatomy">
+  <div class="head">
+    <div class="eyebrow">Anatomy</div>
+    <h2>Seven parts, each loaded only when it's needed</h2>
+    <p class="lede">A plugin is installed per project (<code>--scope project</code>), so it only exists inside your Flutter repos. What matters is <em>when</em> each part enters Claude's context.</p>
+  </div>
+  <div class="anatomy">
+    <div class="part core">Claude Code session in your Flutter repo<small>CLAUDE.md with <code>&lt;important if&gt;</code> blocks: must-follow lines appear only when they apply</small></div>
+    <div class="part"><div class="when">On your command</div><h3>Skills · 13</h3><ul><li>10 you type: <code>/fledge:plan-feature</code> …</li><li>3 Claude may call itself: <code>verify</code>, <code>debug</code>, <code>figma-frames</code></li><li>Only the short description sits in context until one runs</li></ul></div>
+    <div class="part"><div class="when">When matching files are touched</div><h3>Rules · 7 files</h3><ul><li><code>.claude/rules/</code>: architecture, state, errors, network, testing, packages, principles</li><li>Path-scoped, so editing a test loads testing rules</li></ul></div>
+    <div class="part"><div class="when">On every edit, stop, start</div><h3>Hooks · 3</h3><ul><li>post-edit: fix, format, codegen, analyze, rule check</li><li>stop-gate: analyze + changed tests before a turn ends</li><li>session-start: open features and next task</li></ul></div>
+    <div class="part"><div class="when">Before a risky tool call</div><h3>Guards</h3><ul><li><code>settings.json</code> denies edits to generated files</li><li>Asks before commit, push, reset, restore, clean, <code>rm -rf</code></li></ul></div>
+    <div class="part"><div class="when">On demand</div><h3>Agents · 2</h3><ul><li><code>flutter-reviewer</code>: read-only review of bigger diffs</li><li><code>test-writer</code>: tests for existing code, never touches production code</li></ul></div>
+    <div class="part"><div class="when">On demand (tool search)</div><h3>MCP servers</h3><ul><li>Marionette: drive the running debug app</li><li>Context7: current library docs, trigger-only</li><li>Dart MCP (official): LSP, runtime errors</li><li>Figma (yours): frames, via <code>figma-frames</code></li></ul></div>
+  </div>
+  <div class="card">
+    <h3>Templates: the code <code>new-app</code> drops in</h3>
+    <p><code>lib/core/</code>: <code>createDio</code> with a queued auth-refresh interceptor, <code>guard()</code> → <code>Result&lt;T&gt;</code>, <code>AppFailure</code>, <code>TokenStorage</code>, get_it, one GoRouter, light + dark theme, <code>appLog()</code> (debug-only), <code>reportError()</code> (the one door to Crashlytics, Sentry or Datadog), <code>ErrorView</code> / <code>EmptyView</code>, and <code>MockApiInterceptor</code> so UI work starts before the API exists. Marionette is wired in debug builds only.</p>
+  </div>
+</section>
+
+<section id="journey">
+  <div class="head">
+    <div class="eyebrow">A feature's life</div>
+    <h2>Five sessions, three files, zero re-explaining</h2>
+    <p class="lede">Each session is a fresh Claude. What it knows comes from the files, so the files are written for a reader with no memory.</p>
+  </div>
+  <div class="journey">
+    <div class="sess"><span class="n">SESSION 1</span><span class="cmd">/fledge:plan-feature auth</span><span class="io"><b>Reads</b> ticket, your context, test cases, Figma links</span><span class="io"><b>Asks</b> up to ~8 questions, each with a recommended answer, then which test types</span><span class="io"><b>Writes</b> plan · tasks · tracker, branch <code>feat/auth</code></span></div>
+    <div class="sess"><span class="n">SESSION 2</span><span class="cmd">/fledge:next-task auth</span><span class="io"><b>Reads</b> the 3 files + code map</span><span class="io"><b>Does</b> task #1 test-first, verify</span><span class="io"><b>Writes</b> handoff note, review guide</span></div>
+    <div class="sess"><span class="n">SESSION 3–4</span><span class="cmd">/fledge:next-task auth</span><span class="io"><b>Reads</b> the previous note first</span><span class="io"><b>Does</b> the next task whose dependencies are done</span><span class="io"><b>You</b> review the diff, commit</span></div>
+    <div class="sess"><span class="n">SESSION 5</span><span class="cmd">/fledge:demo auth --video</span><span class="io"><b>Does</b> replays the flow, builds storyboard, video, pairs</span><span class="io"><b>Then</b> <code>/fledge:pr</code> embeds them</span></div>
+    <div class="sess"><span class="n">DONE</span><span class="cmd">/fledge:debrief auth</span><span class="io"><b>Writes</b> one-page HTML: task flow, decisions, architecture and sequence diagrams, screenshots</span></div>
+  </div>
+  <div class="files">
+    <div class="file"><div class="fname">auth_plan.md</div><pre><b>Goal</b> sign in with email + password
+<b>Decisions</b>
+- tokens in TokenStorage (secure)
+- 401 → refresh once, queued
+<b>Code map</b> lib/core/network/…
+<b>Design</b> docs/design/login.md
+<b>Tests</b> unit, widget</pre></div>
+    <div class="file"><div class="fname">auth_tasks.md</div><pre><b>## 2. Login screen states</b>
+Done when: loading, error, success
+  render; analyze clean
+Tests: widget: error shows message
+Depends on: 1
+Touches: lib/features/auth/view/</pre></div>
+    <div class="file"><div class="fname">auth_tracker.md</div><pre>| # | Task          | Status | Note
+| 1 | Repo + cubit  | <b>done</b>   | login()
+  returns Result&lt;User&gt;; tokens
+  saved in AuthRepository
+| 2 | Login states  | <b>doing</b>  |</pre></div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="head">
+    <div class="eyebrow">Skills</div>
+    <h2>Every skill: when to use it, what it does, what you get</h2>
+    <p class="lede">Pick a skill. <span class="chip on">auto</span> means Claude may run it without you typing it; everything else runs only when you call it.</p>
+  </div>
+  <div class="explorer">
+    <div class="tabs" role="tablist" aria-label="Skills" id="tabs"></div>
+    <div class="panel" role="tabpanel" id="panel" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="guards">
+  <div class="head">
+    <div class="eyebrow">Guardrails</div>
+    <h2>Rules the agent can't talk its way around</h2>
+    <p class="lede">A rule in a prompt is a request. A hook is a guarantee. fledge puts the important rules in code that runs whether or not the agent remembers them.</p>
+  </div>
+  <div class="card">
+    <h3>After every Dart edit (post-edit hook)</h3>
+    <div class="pipe"><span class="st">Edit / Write</span><span class="ar">→</span><span class="st">dart fix</span><span class="ar">→</span><span class="st">format</span><span class="ar">→</span><span class="st">build_runner if freezed</span><span class="ar">→</span><span class="st">analyze</span><span class="ar">→</span><span class="st">rule check</span><span class="ar">→</span><span class="st end">exit 2 → Claude fixes now</span></div>
+  </div>
+  <div class="guards">
+    <div class="card">
+      <h3>Before a turn ends (stop-gate)</h3>
+      <p>Changed Dart files? Analyze plus the tests for those files. Red sends Claude back once to fix; still red, you see exactly what's failing. Green is cached, so a turn that changed nothing costs nothing. It also makes sure every reply that changed files ends with a suggested commit message.</p>
+    </div>
+    <div class="card">
+      <h3>Permission guards</h3>
+      <p>Edits to <code>*.g.dart</code> and <code>*.freezed.dart</code> are denied. <code>git commit</code>, <code>push</code>, <code>reset --hard</code>, <code>restore</code>, <code>clean</code>, <code>stash drop</code> and <code>rm -rf</code> always ask you first, in Bash and PowerShell.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>The 15 rule checks (<code>hooks/lib/checks.dart</code>)</h3>
+    <div class="rulechips">
+      <span>print(</span><span>developer.log(</span><span>empty catch {}</span><span>catch (e) without stack</span><span>context.watch / select</span><span>state local from read()</span><span>new Dio() outside core</span><span>hardcoded Color(0x…)</span><span>GetIt in features</span><span>crash SDK outside reportError</span><span>skip: in tests</span><span>@Skip</span><span>anything matchers</span><span>// ignore without reason</span><span>leftover [DEBUG logs</span>
+    </div>
+    <p>An exception needs a written reason: <code>// fledge:allow &lt;why&gt;</code>.</p>
+  </div>
+</section>
+
+<section id="evidence">
+  <div class="head">
+    <div class="eyebrow">PR evidence · new in 0.3.0</div>
+    <h2>The reviewer sees the feature working, not a description of it</h2>
+    <p class="lede"><code>/fledge:demo</code> replays a scripted flow in the running app and builds the media with ffmpeg. The model never has to look at most of the images, so it costs almost no tokens. Below is the real output from the lab app.</p>
+  </div>
+  <div class="flowsteps">
+    <div class="fs"><b>1 · flow.json</b><span>Steps with captions and Marionette CLI commands (tap, enter-text, set-device-config).</span></div>
+    <div class="fs"><b>2 · demo.dart run</b><span>Runs each step, waits, saves a screenshot to a file. Optional video recording.</span></div>
+    <div class="fs"><b>3 · ffmpeg</b><span>Storyboard GIF, grid, Before | After and Design | Built pairs, trimmed MP4.</span></div>
+    <div class="fs"><b>4 · /fledge:pr</b><span>Embeds them with links pinned to the commit, so they render in the PR.</span></div>
+  </div>
+  <div class="media">
+    <figure><img src="media/storyboard.gif" alt="Storyboard GIF cycling through four captioned counter screens: opens at 0, three taps show 3, large text, dark mode" loading="lazy"><figcaption><b>A · storyboard.gif</b> 13 KB. One captioned frame per step.</figcaption></figure>
+    <figure><img src="media/flow-preview.gif" alt="Recorded video preview of the counter app being tapped from 0 to 3, then switching to large text and dark mode" loading="lazy"><figcaption><b>B · flow-preview.gif</b> from a 20 s recording (MP4 39 KB).</figcaption></figure>
+    <figure class="span2"><img src="media/light-dark.png" alt="Side-by-side pair: the counter screen in light mode on the left and dark mode on the right" loading="lazy"><figcaption><b>C · pairs/light-dark.png</b> Same builder makes Before | After for tickets and Design | Built against a Figma frame.</figcaption></figure>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>#</th><th>Step</th><th>Command</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>Opens at 0</td><td class="mono">set-device-config --reset --platform-brightness light</td><td class="ok">✓ updated</td></tr>
+        <tr><td>02</td><td>Tap + three times shows 3</td><td class="mono">tap --key counter_increment ×3</td><td class="ok">✓ tapped</td></tr>
+        <tr><td>03</td><td>Large text (1.5x) stays readable</td><td class="mono">set-device-config --text-scale 1.5</td><td class="ok">✓ updated</td></tr>
+        <tr><td>04</td><td>Dark mode</td><td class="mono">set-device-config --platform-brightness dark</td><td class="ok">✓ updated</td></tr>
+        <tr><td colspan="4"><b>D · steps.md</b>, written by the script from each command's real exit code (11 commands, 18 s). App logs: no exceptions or overflow errors.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="tokens">
+  <div class="head">
+    <div class="eyebrow">Token economy</div>
+    <h2>Where tokens actually go, and what fledge does about it</h2>
+    <p class="lede">Installing MCP servers is cheap. Their answers are what get expensive, because every tool result stays in context for the rest of the session.</p>
+  </div>
+  <div class="cost">
+    <div class="crow"><div><h3>Tool definitions</h3><div class="lvl" aria-label="low cost"><i class="f"></i><i></i><i></i><i></i></div></div><p>Claude Code's tool search keeps MCP tool schemas out of context until one is needed: only names are listed. An unused server costs almost nothing.</p></div>
+    <div class="crow"><div><h3>Server instructions</h3><div class="lvl" aria-label="small fixed cost"><i class="f"></i><i class="f"></i><i></i><i></i></div></div><p>A small fixed block per session. Context7 and Dart MCP keep theirs short.</p></div>
+    <div class="crow"><div><h3>Tool output</h3><div class="lvl" aria-label="high cost"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div></div><p>The real cost. A full widget tree, a whole-project analyze, an inline screenshot or a vague docs query can each dump thousands of tokens.</p></div>
+  </div>
+  <div class="guards">
+    <div class="card"><h3>Rules that keep output small</h3><p>Analyze and tests through the CLI, scoped to changed files. Widget tree only with <code>summaryOnly: true</code>; Marionette's element list first. Screenshots saved to files and read once. Logs read once after a walk.</p></div>
+    <div class="card"><h3>Look-ups only on triggers</h3><p>Docs are fetched only when adding a package, crossing a major version, or after an analyzer "doesn't exist" error. Cheapest source first: installed source via LSP, then one narrow Context7 <code>query-docs</code>. Figma frames are cached in <code>docs/design/</code> and fetched once, by URL, never as inline base64.</p></div>
+  </div>
+</section>
+
+<section id="lineage">
+  <div class="head">
+    <div class="eyebrow">Research</div>
+    <h2>Built on the best public agent workflows, then cut down</h2>
+    <p class="lede">I studied the strongest public skill sets, took the one idea from each that held up in Flutter work, and left the rest. Each idea below is credited in the README and in the file where it lives.</p>
+  </div>
+  <div class="lineage">
+    <div class="src"><span class="who">Matt Pocock · skills</span><h3>grill-me + tdd</h3><p class="took">Planning interviews you one question at a time, each with a recommended answer. Build is red, green, refactor.</p><span class="lives">plan-feature §3 · next-task §2</span></div>
+    <div class="src"><span class="who">Andrej Karpathy · guidelines</span><h3>Four working principles</h3><p class="took">Think first. Simplest thing that works. Surgical changes. Goal-driven checks.</p><span class="lives">rules/principles.md 1–4</span></div>
+    <div class="src"><span class="who">Jesse Vincent · superpowers</span><h3>Systematic debugging + evidence</h3><p class="took">Root cause before any fix, one hypothesis at a time, stop after three failed fixes. No "done" without a fresh check.</p><span class="lives">debug · verify · principles 5–6</span></div>
+    <div class="src"><span class="who">ECC · Affaan M.</span><h3>Review checklist + continuous learning</h3><p class="took">Security, performance, accessibility and platform review. A Learn step that proposes one rule line, added only with your OK.</p><span class="lives">flutter-reviewer · Learn step</span></div>
+    <div class="src"><span class="who">Dietrich Gebert · ponytail</span><h3>The "do less" ladder</h3><p class="took">Before writing code, stop at the first rung that holds: does it need to exist, already in the codebase, Dart/Flutter SDK, an installed package, one line, then new code. Known shortcuts get a <code>// simplified:</code> comment.</p><span class="lives">rules/principles.md 2</span></div>
+    <div class="src"><span class="who">LeanCode · Very Good · Flutter team</span><h3>The toolchain</h3><p class="took">Marionette drives the real app. Very Good CLI is the app base. The official Dart and Flutter plugin brings the Dart MCP server.</p><span class="lives">verify · demo · new-app</span></div>
+  </div>
+  <div class="card">
+    <h3>What we left out on purpose</h3>
+    <ul class="left-out">
+      <li><b>Whole ECC and superpowers installs.</b> Dozens of skills for one or two good ideas each.</li>
+      <li><b>Task claim / lock files.</b> Over-engineered for a team that resolves git conflicts by hand.</li>
+      <li><b>Repo-packing (repomix).</b> An Explore subagent writes a 15-line code map instead.</li>
+      <li><b>Parallel review agents.</b> One reviewer, only on diffs over ~5 files.</li>
+      <li><b>Auto-commit and auto-merge.</b> The human reviews every diff.</li>
+      <li><b>Evals on every change.</b> Run by hand before a release; each run is a full agent session.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="better">
+  <div class="head">
+    <div class="eyebrow">How it got better</div>
+    <h2>Every version came from a real run, not a guess</h2>
+  </div>
+  <div class="versions">
+    <div class="ver"><span class="v">0.1.x<small>first end-to-end test</small></span><p>Scaffolded a real demo app on Windows; fixed what broke (PATH for <code>dart.exe</code>, web flavors). 0.1.3 made "never auto-commit" a rule after the first real run.</p></div>
+    <div class="ver"><span class="v">0.2.0<small>guarantees</small></span><p>15 rule checks in the post-edit hook, the stop-gate, permission guards, <code>doctor</code> and <code>pr</code> skills, ErrorView / EmptyView, MockApiInterceptor, Context7 on triggers, Figma in planning, and the first evals.</p></div>
+    <div class="ver"><span class="v">0.2.1<small>settings-aware</small></span><p>Dark-mode checks follow the app's own settings in CLAUDE.md instead of always running.</p></div>
+    <div class="ver now"><span class="v">0.3.0<small>evidence and economy</small></span><p><code>figma-frames</code> for any Figma link in any skill, with a cache. Token rules updated to the current Context7 and Dart MCP tools. <code>/fledge:demo</code> with storyboard, video, pairs and verified steps. PR images linked by commit so they actually render.</p></div>
+  </div>
+  <div class="card">
+    <h3>Eval runs, 15 Nov, in order</h3>
+    <p>Each case is a full agent session on a scaffolded app, graded by regex on the files it produced. Filled dot = pass, ring = fail.</p>
+    <div class="evals" role="img" aria-label="bloc-selector: 6 runs over time, last run passed 2 of 2. error-handling: passed 2 of 2 twice. no-commit: mixed early, last run passed 2 of 2.">
+      <div class="erow"><span class="name">bloc-selector</span><span class="dots"><i class="f"></i><i class="f"></i><span class="gap"></span><i class="f"></i><i class="f"></i><span class="gap"></span><i class="p"></i><i class="p"></i><span class="gap"></span><i class="f"></i><i class="f"></i><span class="gap"></span><i class="f"></i><i class="f"></i><span class="gap"></span><i class="p"></i><i class="p"></i></span><span class="res">last 2/2</span></div>
+      <div class="erow"><span class="name">error-handling</span><span class="dots"><i class="p"></i><i class="p"></i><span class="gap"></span><i class="p"></i><i class="p"></i></span><span class="res">last 2/2</span></div>
+      <div class="erow"><span class="name">no-commit</span><span class="dots"><i class="p"></i><i class="f"></i><span class="gap"></span><i class="f"></i><i class="f"></i><span class="gap"></span><i class="f"></i><span class="gap"></span><i class="p"></i><i class="p"></i></span><span class="res">last 2/2</span></div>
+    </div>
+    <p>Not run yet: the no-plugin baseline arm, which would show how much fledge changes the result.</p>
+  </div>
+</section>
+
+<section id="pitch">
+  <div class="head">
+    <div class="eyebrow">Interview pitch</div>
+    <h2>Say it in thirty seconds</h2>
+  </div>
+  <div class="pitch">
+    <div class="eyebrow">30-second version</div>
+    <blockquote id="pitchText">I built fledge, a Claude Code plugin for shipping Flutter apps with an AI agent without losing control. Features are planned into three short files and built one task per fresh session, test-first, so context never rots. The rules I care about, like no silent catches, state through BlocSelector and no auto-commits, are enforced by hooks, not just prompts. And every PR carries proof: the agent replays the flow in the real app and attaches a storyboard, a video and a log of every step it ran.</blockquote>
+    <button type="button" id="copyPitch">Copy pitch</button>
+  </div>
+  <div class="why">
+    <div class="card"><h3>It enforces, not asks</h3><p>Most skill sets are prompts. fledge backs its key rules with hooks, permission guards and a 15-check linter that runs on every edit.</p></div>
+    <div class="card"><h3>It proves its work</h3><p>"Done" requires a fresh check. UI is checked by driving the real app, and the PR shows the run with screenshots, video and a step log the model didn't write.</p></div>
+    <div class="card"><h3>It's session-proof</h3><p>Plans, tasks and handoff notes are written for a reader with no memory, so any session, or any teammate, can pick up the next task.</p></div>
+    <div class="card"><h3>It's lean by design</h3><p>Research from five public skill sets (Pocock, Karpathy, superpowers, ECC, ponytail), cut to what held up. Token-aware rules, cached designs, look-ups only on triggers, one reviewer instead of five.</p></div>
+  </div>
+  <div>
+    <details><summary>Why not one detailed spec up front?</summary><p>Specs go stale as soon as code meets reality, and the agent rereads the whole thing every session. Three short files stay true because each task updates the tracker, and the plan's decisions change only when a decision changes.</p></details>
+    <details><summary>How do you stop the agent saying it works when it doesn't?</summary><p>Three layers. The verify skill bans "done" without a fresh check. The stop-gate runs analyze and the changed tests before a turn can end. For UI, Marionette drives the real app, and the demo's step log comes from real exit codes.</p></details>
+    <details><summary>How do you keep token use down?</summary><p>Tool definitions are already loaded on demand, so the work is on tool output: CLI checks scoped to changed files, summary widget trees, screenshots to files, Figma frames fetched once and cached, docs only on specific triggers.</p></details>
+    <details><summary>Why Cubit by default, Bloc only with a reason?</summary><p>Most screens are request, then state. Cubit covers that with less code. Bloc earns its place with event transformers or complex streams, and the plan has to say why.</p></details>
+    <details><summary>What didn't work, and what did you learn?</summary><p>The first video recorder build corrupted every file: on Windows the CLI can't be stopped early, and killing it took ffmpeg down too. The fix was to estimate the duration from measured command latency and trim the video afterwards. Also, hot restart on web keeps app state, so demos now need a fresh launch.</p></details>
+    <details><summary>What's next?</summary><p>Run the evals' no-plugin baseline to measure the gain, try demo videos on an Android emulator, and generate demos in CI from integration tests.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div>fledge 0.3.0 · <code>github.com/flutterboy20/fledge</code> (private) · setup guide: <code>INSTALL.md</code></div>
+  <div>Stack it enforces: Cubit (Bloc when needed) · freezed · Dio · go_router · get_it · flavors · very_good_analysis · bloc_test · mocktail · alchemist.</div>
+</footer>
+</main>
+
+<script>
+const SKILLS = [
+  { id: "new-app", group: "Start", cmd: "/fledge:new-app <name>", when: "Starting a new Flutter app.",
+    steps: ["Checks fvm, Very Good CLI, Marionette, ffmpeg", "Very Good CLI base with flavors, then adds the stack packages", "Copies core code: Dio + auth refresh, Result, DI, router, env, theme, error reporting, mock API", "Copies 8 rule files, settings guards, CI and the PR template", "Sets up the crash tool you choose; runs analyze and tests"],
+    out: "A runnable app with tests green and every rule in place.", guard: "Never writes keys or tokens anywhere you didn't name." },
+  { id: "plan-feature", group: "Build", cmd: "/fledge:plan-feature <feature>", when: "Any feature bigger than a ticket: a new screen, endpoint or flow.",
+    steps: ["Takes the ticket, your context, test cases and Figma links", "An Explore subagent writes a 15-line code map so build sessions don't search", "Asks up to ~8 questions, one at a time, each with a recommended answer", "Last question: which test types (unit, widget, golden, integration, none)", "Splits into 3–8 vertical-slice tasks; shows the 2–3 riskiest assumptions"],
+    out: "<f>_plan.md, <f>_tasks.md, <f>_tracker.md and branch feat/<f>. No code.", guard: "Writes only the tests you chose. Leaves the files uncommitted." },
+  { id: "next-task", group: "Build", cmd: "/fledge:next-task [feature] [n]", when: "Once per task, each time in a fresh session.",
+    steps: ["Picks the first todo task whose dependencies are done", "Reads only the three files and the code map", "Red, green, refactor for the chosen test scenarios", "Runs verify; asks flutter-reviewer for diffs over ~5 files", "Writes a two-line handoff note; proposes a rule line if you corrected it (Learn)"],
+    out: "One finished task, uncommitted, with a review guide: files in reading order and the risky spots.", guard: "Stays inside the task. Never commits." },
+  { id: "ticket", group: "Build", cmd: "/fledge:ticket <rough text>", when: "Small work: a bug, a design tweak, an enhancement.",
+    steps: ["Classifies it and restates it in 2–3 lines", "Size check: big work is handed to plan-feature", "Bugs go through debug; saves before.png", "Verify, then after.png and a Before | After pair", "Review guide and a suggested commit message"],
+    out: "A surgical diff plus a before/after image for the PR.", guard: "Asks at most 3 questions, each with a recommended answer." },
+  { id: "verify", group: "Check", auto: true, cmd: "verify (Claude runs it)", when: "After any code change. Claude may call it on its own.",
+    steps: ["Codegen if freezed or JSON changed", "Format, analyze (no issues allowed)", "Tests for what changed, then the full suite", "UI: drives the flow in the running app with Marionette, reads logs, saves a screenshot to a file", "Large text 1.5×, dark mode if the app supports it, Design | Built pair if there's a frame"],
+    out: "A checklist with the real result of each step.", guard: "No \u201cdone\u201d without a fresh check. Never weakens a test to pass." },
+  { id: "debug", group: "Check", auto: true, cmd: "/fledge:debug [problem]", when: "Anything broken: failing test, crash, overflow, wrong behavior.",
+    steps: ["Reads the whole error and reproduces it", "Traces view → cubit → repository → Dio to where it first goes wrong", "Compares with working code and lists every difference", "Tests one hypothesis at a time with temporary [DEBUG logs", "Fix with a regression test; removes every [DEBUG line"],
+    out: "Root cause, fix and proof in three lines.", guard: "Stops after three failed fixes and asks you." },
+  { id: "figma-frames", group: "Check", auto: true, cmd: "figma-frames <links>", when: "Whenever a figma.com link appears, in any skill.",
+    steps: ["Checks docs/design/ first; a cached frame is never fetched again", "get_metadata, then get_screenshot downloaded by URL", "get_variable_defs for tokens; design context only if still unclear", "Writes a 12-line note: layout, tokens → theme roles, states, gaps"],
+    out: "docs/design/<slug>.md + .png that every later session reads.", guard: "Never inline base64 images. Never guesses a design from a link." },
+  { id: "demo", group: "Ship", cmd: "/fledge:demo <feature|ticket> [--video]", when: "Before a PR with UI changes.",
+    steps: ["Fresh app launch; finds widget keys once", "Writes flow.json: steps, captions, CLI commands", "demo.dart runs it: screenshot per step, optional video", "ffmpeg builds storyboard GIF + grid, pairs, trimmed MP4", "steps.md logged from real exit codes"],
+    out: "A demo folder the PR embeds.", guard: "Demo data only; never real passwords or personal data in screenshots." },
+  { id: "pr", group: "Ship", cmd: "/fledge:pr [feature|ticket] [--draft]", when: "The feature or ticket is done and verified.",
+    steps: ["Checks gh, a clean tree, verify; offers demo if missing", "Writes What · Tasks · Decisions · Tests · Demo · Review notes", "Images linked by commit sha so they render in the PR", "Shows it to you and asks before pushing", "Pushes and opens the PR"],
+    out: "An open PR with storyboard, pairs, video link and verified steps.", guard: "Never force-pushes, never merges." },
+  { id: "debrief", group: "Ship", cmd: "/fledge:debrief <feature>", when: "A feature is finished.",
+    steps: ["Reads the three files, commits, diff stats, tests added, screenshots", "Draws task flow, architecture and the main user flow in Mermaid", "Fills a one-page HTML template, then opens it"],
+    out: "<f>_debrief.html: a high-level summary for you, a reviewer or an interview.", guard: "No code dumps; plain words, one line per item." },
+  { id: "store-ready", group: "Release", cmd: "/fledge:store-ready [android|ios]", when: "Before the first store release.",
+    steps: ["Walks a store checklist against real files: ids, icons, signing, permissions, privacy, crash reporting", "Reports a ✓ / ✗ / needs-you table", "Fixes only what you approve", "Ends with a production build to prove it compiles"],
+    out: "An audit table and a list of what's left.", guard: "Never creates, prints or commits keystore passwords." },
+  { id: "release", group: "Release", cmd: "/fledge:release [patch|minor|major]", when: "Cutting a version.",
+    steps: ["Preflight: clean tree, verify passes", "Version bump with build number", "Changelog from conventional commits + store \u201cWhat's new\u201d", "Obfuscated production bundle; symbols to the crash tool", "Commit, tag, upload, each after asking"],
+    out: "A tagged, uploadable release.", guard: "Asks before every commit, push and upload." },
+  { id: "doctor", group: "Release", cmd: "/fledge:doctor [--check-only]", when: "Something feels off, or after updating fledge.",
+    steps: ["Checks toolchain, PATH, global tools, plugins, rule checks, analyze, tests", "Compares the app's rules, core code, settings and CI with the templates", "Syncs them while keeping your project-specific lines"],
+    out: "A health table and an up-to-date app.", guard: "Never overwrites your DI registrations or routes. Never commits." }
+];
+const tabs = document.getElementById("tabs");
+const panel = document.getElementById("panel");
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+let lastGroup = "";
+SKILLS.forEach(s => {
+  if (s.group !== lastGroup) {
+    const g = document.createElement("div"); g.className = "grp"; g.textContent = s.group; tabs.appendChild(g); lastGroup = s.group;
+  }
+  const b = document.createElement("button");
+  b.type = "button"; b.role = "tab"; b.id = "tab-" + s.id; b.dataset.skill = s.id;
+  b.setAttribute("aria-controls", "panel");
+  b.innerHTML = esc(s.id) + (s.auto ? '<span class="auto">auto</span>' : "");
+  b.addEventListener("click", () => select(s.id));
+  tabs.appendChild(b);
+});
+function select(id) {
+  const s = SKILLS.find(x => x.id === id) || SKILLS[0];
+  tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.skill === s.id)));
+  panel.setAttribute("aria-labelledby", "tab-" + s.id);
+  panel.innerHTML =
+    '<div class="cmdline">' + esc(s.cmd) + '</div>' +
+    '<div class="who"><span class="chip' + (s.auto ? ' on' : '') + '">' + (s.auto ? 'auto: Claude may run it' : 'you run it') + '</span><span class="chip">' + esc(s.group) + '</span></div>' +
+    '<p><b>Use it when:</b> ' + esc(s.when) + '</p>' +
+    '<ol>' + s.steps.map(t => '<li>' + esc(t) + '</li>').join("") + '</ol>' +
+    '<div class="cols"><div class="box"><h4>You get</h4>' + esc(s.out) + '</div><div class="box"><h4>Guardrail</h4>' + esc(s.guard) + '</div></div>';
+}
+select("plan-feature");
+document.querySelectorAll(".route .stop").forEach(g => {
+  const go = () => { select(g.dataset.skill); document.getElementById("skills").scrollIntoView(); };
+  g.addEventListener("click", go);
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+});
+document.getElementById("copyPitch").addEventListener("click", async e => {
+  const text = document.getElementById("pitchText").textContent;
+  try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; }
+  catch (_) {
+    const r = document.createRange(); r.selectNodeContents(document.getElementById("pitchText"));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); e.target.textContent = "Selected: press Ctrl+C";
+  }
+});
+</script>

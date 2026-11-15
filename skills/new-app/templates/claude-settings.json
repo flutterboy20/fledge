@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(**/*.g.dart)",
+      "Edit(**/*.freezed.dart)",
+      "Write(**/*.g.dart)",
+      "Write(**/*.freezed.dart)"
+    ],
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git checkout --:*)",
+      "Bash(git checkout .:*)",
+      "Bash(git restore:*)",
+      "Bash(git clean:*)",
+      "Bash(git stash drop:*)",
+      "Bash(git stash clear:*)",
+      "Bash(git branch -D:*)",
+      "Bash(rm -rf:*)",
+      "PowerShell(git commit:*)",
+      "PowerShell(git push:*)",
+      "PowerShell(git reset --hard:*)",
+      "PowerShell(git checkout --:*)",
+      "PowerShell(git restore:*)",
+      "PowerShell(git clean:*)",
+      "PowerShell(Remove-Item:*)"
+    ]
+  }
+}

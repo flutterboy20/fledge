@@ -11,8 +11,9 @@ Feature: `$ARGUMENTS` (if empty, list features under `docs/features/` and ask).
 
 ## 1. Gather (read, don't guess)
 - `docs/features/<f>/<f>_plan.md`, `<f>_tasks.md`, `<f>_tracker.md`
-- Commits: `git log --oneline --grep="(<f>)"`; files changed: `git diff --stat <first-commit>^..HEAD`
-- Tests added: count `test(`, `testWidgets(`, `blocTest` in test files those commits touched
+- Base: the branch `feat/<f>` started from (usually `main`; `git merge-base HEAD main`). The user commits by hand, so don't rely on commit messages.
+- Commits: `git log --oneline <base>..HEAD`; files changed: `git diff --stat <base>` (includes uncommitted work) plus untracked files from `git status --short`
+- Tests added: count `test(`, `testWidgets(`, `blocTest` in the changed and untracked test files
 - Screenshots in `docs/features/<f>/shots/`
 - Skim the feature's code only enough to draw the architecture correctly
 
@@ -39,5 +40,5 @@ Rules: plain words, one line per item. Escape `<`, `>` and `&` in text. Mermaid 
 
 ## 3. Finish
 - Open the file in the browser (`start "" <path>` on Windows, `open` on macOS).
-- Commit: `docs(<f>): debrief`.
+- Don't commit. Suggest `docs(<f>): debrief` and commit only if the user asks.
 - Tell the user the path, and suggest opening a PR for `feat/<f>` if one doesn't exist.

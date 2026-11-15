@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/explainer/index.html"
+        ],
+        "createdAt": "2026-11-15T15:19:01.857Z",
+        "reason": "Claude triage: 3 findings are wrappers (.route/.pairs/.tbl) whose inner elements carry padding; no extractable value"
+      }
+    ]
+  }
+}

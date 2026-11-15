@@ -3,8 +3,14 @@
 // where work stands. Prints nothing when there is nothing open.
 import 'dart:io';
 
-void main() {
-  final root = Platform.environment['CLAUDE_PROJECT_DIR'] ?? Directory.current.path;
+import 'lib/worktree.dart';
+
+Future<void> main() async {
+  final root =
+      Platform.environment['CLAUDE_PROJECT_DIR'] ?? Directory.current.path;
+  // Baseline for the stop-gate: changes already here aren't this turn's.
+  await rememberWorktree(root);
+
   final features = Directory('$root/docs/features');
   if (!features.existsSync()) exit(0);
 
@@ -28,14 +34,16 @@ void main() {
     final now = doing != null
         ? 'doing #${doing.id} ${doing.title}'
         : blocked != null
-            ? 'BLOCKED #${blocked.id} ${blocked.title}'
-            : 'next #${next?.id} ${next?.title}';
+        ? 'BLOCKED #${blocked.id} ${blocked.title}'
+        : 'next #${next?.id} ${next?.title}';
     lines.add('- $name: $done/${rows.length} done · $now');
   }
 
   if (lines.isEmpty) exit(0);
   stdout
-    ..writeln('fledge · open features (continue with /fledge:next-task <feature>):')
+    ..writeln(
+      'fledge · open features (continue with /fledge:next-task <feature>):',
+    )
     ..writeln(lines.join('\n'));
 }
 

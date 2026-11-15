@@ -14,7 +14,8 @@ Templates live in `${CLAUDE_SKILL_DIR}/templates/`. Use `fvm` for every Flutter/
 ## 0. Check tools
 Run and fix what's missing before anything else:
 - `fvm --version` (required, stop if missing)
-- `fvm dart pub global list` must include `very_good_cli` and `marionette_mcp`; activate what's missing with `fvm dart pub global activate <name>`
+- `fvm dart pub global list` must include `very_good_cli`, `marionette_mcp` and `marionette_cli`; activate what's missing with `fvm dart pub global activate <name>`
+- `ffmpeg -version` works (for `/fledge:demo`; `winget install ffmpeg` / `brew install ffmpeg`). Missing: warn and continue.
 - `git --version`
 
 ## 1. Ask (one message, with defaults)
@@ -37,19 +38,21 @@ fvm flutter pub add dev:build_runner dev:freezed dev:json_serializable dev:bloc_
 `flutter_bloc` and `bloc` already come with the template. Let pub pick the latest versions.
 
 ## 4. Core code
-1. Copy `${CLAUDE_SKILL_DIR}/templates/lib/` into the app's `lib/`, `templates/test/` into `test/`, and `templates/env/` to `env/`.
+1. Copy `${CLAUDE_SKILL_DIR}/templates/lib/` into the app's `lib/`, `templates/test/` into `test/`, `templates/env/` to `env/`, and `templates/assets/` to `assets/`. In `pubspec.yaml` under `flutter:`, add `assets: [assets/mock_api/]` (fixtures for `MockApiInterceptor`, see `rules/network.md`).
 2. Replace every `{{PACKAGE}}` with the app's package name, then run `fvm dart fix --apply` so import order and constructor style match this Dart version's lints. If the generated `app/view/app.dart` imports `package:material_ui/material_ui.dart` (newer Flutter), use that import instead of `package:flutter/material.dart` in the copied files too. The copied `test/app/view/app_test.dart` replaces the template's counter test.
-3. Add `homeTitle` and `homeWelcome` to every `lib/l10n/arb/*.arb` file; remove the counter keys. Regenerate l10n the way the template does (`fvm flutter gen-l10n` if there is an `l10n.yaml`).
+3. Add these keys to every `lib/l10n/arb/*.arb` file (translate for other locales) and remove the counter keys:
+   `homeTitle` "Home", `homeWelcome` "Welcome to <app name>", `retry` "Try again", `emptyDefault` "Nothing here yet", `errorNetwork` "No internet connection. Check your connection and try again.", `errorTimeout` "The server is taking too long. Try again.", `errorUnauthorized` "Your session has expired. Please sign in again.", `errorServer` "Something went wrong on our side. Try again later.", `errorUnknown` "Something went wrong. Try again." Regenerate l10n the way the template does (`fvm flutter gen-l10n` if there is an `l10n.yaml`).
 4. Wire it up:
-   - `bootstrap.dart` is replaced by the template's copy (step 1). It starts Marionette in debug builds only, with log collection (`core/debug/agent_log.dart`) and `MarionetteDeviceConfig` (dark mode / text scale), and calls `configureDependencies()`. If the generated `bootstrap.dart` had extra setup (for example an extra observer), carry it over. Use `appLog(...)` instead of `print`/`log` in app code so agents can read it.
+   - `bootstrap.dart` is replaced by the template's copy (step 1). It starts Marionette in debug builds only, with log collection (`core/debug/agent_log.dart`) and `MarionetteDeviceConfig` (dark mode / text scale), and calls `configureDependencies()`. If the generated `bootstrap.dart` had extra setup (for example an extra observer), carry it over. App code logs with `appLog(...)` (a debug-only `debugPrint` wrapper agents can read) and reports failures with `reportError(...)` (`core/debug/error_reporter.dart`), never `print`/`log`. See `rules/errors.md`.
    - `app/view/app.dart` is replaced by the template's copy: `MaterialApp.router` with `appRouter`, light and dark themes from `core/theme/app_theme.dart`, and the l10n delegates. No dark mode: remove the `darkTheme:` line and `AppTheme.dark`.
    - Each `main_<flavor>.dart` keeps calling `bootstrap`. Flavor values come from `env/<flavor>.json`.
 5. Add VS Code launch configs (`.vscode/launch.json`) for each flavor with `--dart-define-from-file=env/<flavor>.json`. Merge with the template's file if it exists.
-6. Append to `.gitignore`: `*.jks`, `*.keystore`, `android/key.properties`, `docs/features/**/shots/*.tmp`. Copy `templates/gitattributes` to `.gitattributes` (LF line endings on every OS).
+6. Append to `.gitignore`: `*.jks`, `*.keystore`, `android/key.properties`, `docs/features/**/shots/*.tmp`, `build/symbols/`, `docs/**/demo/*.webm`, `.marionette/`. Copy `templates/gitattributes` to `.gitattributes` (LF line endings on every OS).
+7. CI and PRs: the template already made `.github/workflows/main.yaml` (Very Good Workflows). In its `build` job set `flutter_version` to the version in `.fvmrc` and add `min_coverage: 0` (tests are chosen per feature, so a 100% gate would block every PR); keep the rest. Replace `.github/PULL_REQUEST_TEMPLATE.md` with `templates/github/pull_request_template.md` (it matches `/fledge:pr`).
 
 ## 5. Claude setup for this project
 1. Copy `templates/CLAUDE.md` to the app root; fill `{{APP_NAME}}`, `{{APP_DESCRIPTION}}`, and `{{DARK_MODE}}` (`supported` or `not supported`).
-2. Copy `templates/rules/*.md` to `.claude/rules/`.
+2. Copy `templates/rules/*.md` to `.claude/rules/`, and `templates/claude-settings.json` to `.claude/settings.json` (merge if the file exists). It blocks edits to generated files and makes `git commit` / `git push` ask first.
 3. Install plugins for this project only:
    ```
    claude plugin install fledge@fledge --scope project
@@ -66,9 +69,16 @@ fvm flutter test
 ```
 All three must pass. Fix the cause, never silence lints.
 
-## 7. Firebase Crashlytics (ask first)
-Ask: "Set up Crashlytics now? It needs your Firebase project." If yes, the user runs `flutterfire configure` themselves (it needs their Google login), once per flavor. Then add `firebase_core` + `firebase_crashlytics` and, in `bootstrap.dart`, initialize Firebase and route `FlutterError.onError` and `PlatformDispatcher.instance.onError` to Crashlytics outside the development flavor. If no, note it under "Project notes" in CLAUDE.md as pending.
+## 7. Crash reporting (ask first)
+Uncaught errors, `AppBlocObserver.onError` and unexpected `guard()` failures already go through `reportError()` in `lib/core/debug/error_reporter.dart`. Only its `_send` body (marked `CRASH_TOOL`) talks to the SDK.
+
+Ask: "Which crash tool: Firebase Crashlytics (default), Sentry, Datadog, or later?"
+- **Crashlytics**: the user runs `flutterfire configure` themselves (it needs their Google login), once per flavor. Add `firebase_core` + `firebase_crashlytics`, call `Firebase.initializeApp` in `bootstrap.dart` before `configureDependencies()`, and put `FirebaseCrashlytics.instance.recordError(...)` in `_send`.
+- **Sentry**: add `sentry_flutter`; the user gives the DSN (put it in `env/<flavor>.json` as `SENTRY_DSN`; a DSN is not a secret). Wrap `runApp` with `SentryFlutter.init`, and put `Sentry.captureException(...)` in `_send`.
+- **Datadog**: add `datadog_flutter_plugin`; the user gives the client token and site. Initialize `DatadogSdk` in `bootstrap.dart` with RUM enabled, and put `DatadogSdk.instance.rum?.addErrorInfo(...)` in `_send`.
+- Write the chosen tool under "Project notes" in CLAUDE.md (`Crash tool: <name>`). Later: write `Crash tool: not set up yet (reportError only logs)`.
+Never write tokens or keys anywhere but where the user tells you.
 
 ## 8. Finish
-1. `git init` (if needed), `git add -A`, `git commit -m "chore: scaffold app with fledge"`.
+1. `git init` (if needed). Don't commit: suggest `chore: scaffold app with fledge` and commit only if the user asks.
 2. Tell the user, in 3 lines: where the app is, how to run it, and next step: open a new session in the app folder and run `/fledge:plan-feature <first-feature>`.

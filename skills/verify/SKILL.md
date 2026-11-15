@@ -17,7 +17,9 @@ Run in order. Stop at the first failure, find the cause with the `debug` skill, 
    - App not running: start the development flavor in the background on an available device or emulator (`fvm flutter run --flavor development -t lib/main_development.dart --dart-define-from-file=env/development.json`) and read the `ws://…/ws` URI from its output ("Debug service listening on ..."). Connect marionette to that URI. No phone or emulator but Chrome is available: run with `-d chrome` and **without** `--flavor` (flavors aren't supported on web).
    - `get_interactive_elements`, then walk the changed flow with `tap`, `enter_text`, `scroll_to`, `press_back_button`. Check each step's result, including error states.
    - `get_logs`: no exceptions or overflow errors during the walk.
-   - `take_screenshots` of the final state, saved to `docs/features/<f>/shots/<n>-<slug>.png` for tasks (the debrief uses them). Look at each image yourself.
+   - Screenshot the final state to a file, not inline: `marionette --uri <ws> take-screenshots -o docs/features/<f>/shots/<n>-<slug>.png` (or MCP `take_screenshots` with `inline: false`). Look at the image once with Read. Inline screenshots on every step cost image tokens; take them only when you need to see something mid-walk.
+   - Design to compare (`docs/design/<slug>.png`, or a figma.com link → `figma-frames` skill first): build a Design | Built pair as `figma-frames` step 4 says, look at it once and list visible differences (layout, spacing, colors, text).
+   - Screens that load data: also walk the empty and error states (mock fixtures make this easy, see `.claude/rules/network.md`).
    - For new screens, also check with `set_device_config`, following "App settings" in `CLAUDE.md`:
      - Large text (`text_scale: 1.5`): always, unless CLAUDE.md says it's not supported. Nothing clipped or unreadable.
      - Dark mode: only if CLAUDE.md says `Dark mode: supported`. No setting there: check `app.dart` for a `darkTheme`; none means skip, and say "dark mode: not supported, skipped".

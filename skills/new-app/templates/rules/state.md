@@ -32,6 +32,7 @@ sealed class LoginState with _$LoginState {
 ## Rules
 - Cubits receive repositories through the constructor. Never call `GetIt` inside a cubit.
 - No `BuildContext`, widgets, or navigation inside cubits. The view reacts with `BlocListener`.
-- Handle `Result` with `switch`; map `Failure` to a failure state. No try/catch around repository calls.
+- Handle `Result` with `switch`; map `Failure` to a failure state. No try/catch around repository calls (they already return `Result`; see `.claude/rules/errors.md`).
+- Each public method logs with `appLog('[XCubit.method] ...')` on start and on its failure branch.
 - Check `isClosed` before emitting after an `await` in long-running methods.
 - One cubit per screen concern. Don't build a "god cubit" for a whole feature.
