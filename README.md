@@ -88,9 +88,20 @@ For a brand-new app, run those two commands in your apps workspace folder, then 
 
 - `CLAUDE.md`: short project facts and commands
 - `.claude/rules/`: `principles.md`, `architecture.md`, `state.md`, `network.md`, `testing.md`. Path-scoped, so the state rules load only when Claude works on cubits, and so on.
-- `lib/core/`: `createDio` + `AuthInterceptor` (queued refresh), `guard()` → `Result<T>`, `AppFailure`, `TokenStorage`, `Env`, get_it setup, `GoRouter`
-- `test/core/`: tests for the interceptor and error mapping, as examples of the testing rules
-- `marionette_flutter`, initialized only in debug builds
+- `lib/core/`: `createDio` + `AuthInterceptor` (queued refresh), `guard()` → `Result<T>`, `AppFailure`, `TokenStorage`, `Env`, get_it setup, `GoRouter`, light + dark `AppTheme`, `appLog()`
+- `lib/bootstrap.dart`: Marionette in debug builds only, with log collection and device config (dark mode, text scale), all in one zone
+- `test/`: app, home page, interceptor and error-mapping tests, as examples of the testing rules
+- `.gitattributes`: LF line endings on every OS
+
+## Tested
+
+Last end-to-end run: Windows 11, Flutter 3.50.0 / Dart 3.14, Very Good CLI 1.6.0, marionette 0.7.0. `new-app` scaffolded a demo app; analyze clean, 12 tests passed; hooks ran from the installed plugin; Marionette connected to the app in Chrome, listed elements, read logs, switched dark mode and text scale, and took screenshots.
+
+Known limits: on Flutter web, flavors aren't supported and Marionette's `hot_restart` fails (relaunch instead). iOS builds need macOS.
+
+## Developing fledge
+
+Installed copies are snapshots of a git commit. After changing fledge: commit, then in each project run `claude plugin marketplace update fledge` and `claude plugin update fledge@fledge`, and restart Claude Code.
 
 ## Credits
 

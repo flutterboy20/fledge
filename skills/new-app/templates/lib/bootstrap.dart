@@ -1,0 +1,64 @@
+import 'dart:async';
+
+import 'package:bloc/bloc.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:marionette_flutter/marionette_flutter.dart';
+import 'package:{{PACKAGE}}/core/debug/agent_log.dart';
+import 'package:{{PACKAGE}}/core/di/injection.dart';
+
+class AppBlocObserver extends BlocObserver {
+  const AppBlocObserver();
+
+  @override
+  void onChange(BlocBase<dynamic> bloc, Change<dynamic> change) {
+    super.onChange(bloc, change);
+    appLog('onChange(${bloc.runtimeType}, $change)');
+  }
+
+  @override
+  void onError(BlocBase<dynamic> bloc, Object error, StackTrace stackTrace) {
+    appLog(
+      'onError(${bloc.runtimeType})',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    super.onError(bloc, error, stackTrace);
+  }
+}
+
+/// Everything runs in one zone, so the binding and `runApp` share it and
+/// `print` output reaches the agent log.
+Future<void> bootstrap(FutureOr<Widget> Function() builder) {
+  return runZoned(
+    () async {
+      // Marionette lets AI agents see and drive the app. Debug builds only:
+      // release builds never start it.
+      if (kDebugMode) {
+        MarionetteBinding.ensureInitialized(
+          MarionetteConfiguration(logCollector: agentLogCollector),
+        );
+      } else {
+        WidgetsFlutterBinding.ensureInitialized();
+      }
+
+      FlutterError.onError = (details) {
+        appLog(details.exceptionAsString(), stackTrace: details.stack);
+      };
+
+      Bloc.observer = const AppBlocObserver();
+
+      configureDependencies();
+
+      final app = await builder();
+      // MarionetteDeviceConfig lets agents switch text scale and dark mode.
+      runApp(kDebugMode ? MarionetteDeviceConfig(child: app) : app);
+    },
+    zoneSpecification: ZoneSpecification(
+      print: (self, parent, zone, line) {
+        parent.print(zone, line);
+        if (kDebugMode) agentLogCollector.addLog(line);
+      },
+    ),
+  );
+}

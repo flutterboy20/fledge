@@ -24,7 +24,7 @@ Run and fix what's missing before anything else:
 - Platforms (default: android, ios)
 
 ## 2. Create
-1. `very_good create flutter_app --help` to confirm the flags, then create the app with the name, description and org.
+1. Run Very Good CLI through pub (works in every shell, including Git Bash on Windows where `very_good.bat` can't be called by name): `fvm dart pub global run very_good_cli:very_good create flutter_app <app_name> --description "<desc>" --org-name <org> --platforms <platforms>`. If a flag is rejected, check `... create flutter_app --help`.
 2. `cd <app_name>` and `fvm use <version> --force` (writes `.fvmrc`).
 3. Delete the counter sample: `lib/counter/` and `test/counter/`.
 
@@ -37,22 +37,14 @@ fvm flutter pub add dev:build_runner dev:freezed dev:json_serializable dev:bloc_
 
 ## 4. Core code
 1. Copy `${CLAUDE_SKILL_DIR}/templates/lib/` into the app's `lib/`, `templates/test/` into `test/`, and `templates/env/` to `env/`.
-2. Replace every `{{PACKAGE}}` with the app's package name, then run `fvm dart fix --apply` so import order and constructor style match this Dart version's lints.
+2. Replace every `{{PACKAGE}}` with the app's package name, then run `fvm dart fix --apply` so import order and constructor style match this Dart version's lints. If the generated `app/view/app.dart` imports `package:material_ui/material_ui.dart` (newer Flutter), use that import instead of `package:flutter/material.dart` in the copied files too. The copied `test/app/view/app_test.dart` replaces the template's counter test.
 3. Add `homeTitle` and `homeWelcome` to every `lib/l10n/arb/*.arb` file; remove the counter keys. Regenerate l10n the way the template does (`fvm flutter gen-l10n` if there is an `l10n.yaml`).
 4. Wire it up:
-   - `bootstrap.dart`: first line initializes the binding, Marionette in debug only (it lets the agent drive the app), then `configureDependencies()` before `runApp`:
-     ```dart
-     if (kDebugMode) {
-       MarionetteBinding.ensureInitialized();
-     } else {
-       WidgetsFlutterBinding.ensureInitialized();
-     }
-     ```
-     Only one binding may be initialized: remove any other `ensureInitialized()` call that runs before this.
-   - `app/view/app.dart`: `MaterialApp.router(routerConfig: appRouter, ...)`, keep the template's theme and l10n delegates.
+   - `bootstrap.dart` is replaced by the template's copy (step 1). It starts Marionette in debug builds only, with log collection (`core/debug/agent_log.dart`) and `MarionetteDeviceConfig` (dark mode / text scale), and calls `configureDependencies()`. If the generated `bootstrap.dart` had extra setup (for example an extra observer), carry it over. Use `appLog(...)` instead of `print`/`log` in app code so agents can read it.
+   - `app/view/app.dart` is replaced by the template's copy: `MaterialApp.router` with `appRouter`, light and dark themes from `core/theme/app_theme.dart`, and the l10n delegates.
    - Each `main_<flavor>.dart` keeps calling `bootstrap`. Flavor values come from `env/<flavor>.json`.
 5. Add VS Code launch configs (`.vscode/launch.json`) for each flavor with `--dart-define-from-file=env/<flavor>.json`. Merge with the template's file if it exists.
-6. Append to `.gitignore`: `*.jks`, `*.keystore`, `android/key.properties`, `docs/features/**/shots/*.tmp`.
+6. Append to `.gitignore`: `*.jks`, `*.keystore`, `android/key.properties`, `docs/features/**/shots/*.tmp`. Copy `templates/gitattributes` to `.gitattributes` (LF line endings on every OS).
 
 ## 5. Claude setup for this project
 1. Copy `templates/CLAUDE.md` to the app root; fill `{{APP_NAME}}` and `{{APP_DESCRIPTION}}`.
