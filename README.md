@@ -101,7 +101,7 @@ Known limits: on Flutter web, flavors aren't supported and Marionette's `hot_res
 
 ## Developing fledge
 
-Installed copies are snapshots of a git commit. After changing fledge: commit, then in each project run `claude plugin marketplace update fledge` and `claude plugin update fledge@fledge`, and restart Claude Code.
+Installed copies are snapshots, and `plugin update` compares the version number. After changing fledge: bump `version` in `.claude-plugin/plugin.json`, commit, then in each project run `claude plugin marketplace update fledge` and `claude plugin update fledge@fledge`, and restart Claude Code.
 
 ## Credits
 
