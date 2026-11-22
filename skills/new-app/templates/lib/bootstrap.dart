@@ -7,6 +7,8 @@ import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:{{PACKAGE}}/core/debug/agent_log.dart';
 import 'package:{{PACKAGE}}/core/debug/error_reporter.dart';
 import 'package:{{PACKAGE}}/core/di/injection.dart';
+import 'package:{{PACKAGE}}/core/env/env.dart';
+import 'package:{{PACKAGE}}/core/widgets/error_fallback.dart';
 
 class AppBlocObserver extends BlocObserver {
   const AppBlocObserver();
@@ -45,13 +47,17 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) {
           details.exception,
           details.stack ?? StackTrace.current,
           reason: '[FlutterError] ${details.context ?? 'framework error'}',
-          fatal: true,
+          fatal: isFatalFlutterError(details),
         );
       };
       PlatformDispatcher.instance.onError = (error, stack) {
         reportError(error, stack, reason: 'Uncaught async error', fatal: true);
         return true;
       };
+      // A widget that throws in build shows a small notice instead of a grey
+      // box. Debug builds keep the red error screen.
+      if (!kDebugMode) ErrorWidget.builder = errorFallbackBuilder;
+      setCrashContext('flavor', Env.flavor.name);
 
       Bloc.observer = const AppBlocObserver();
 

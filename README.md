@@ -29,7 +29,7 @@ AI agents write Flutter fast but drift: big specs go stale, long sessions lose c
 - **PRs show what was built.** `/fledge:demo` replays the flow from a small script, screenshots every step and can record a video. ffmpeg then builds a storyboard GIF, a grid, Before | After and Design | Built pairs, and a verified-steps log written from real command results. `/fledge:pr` embeds them.
 - **Figma everywhere, fetched once.** Any figma.com link, in any skill, goes through `figma-frames`: screenshot downloaded by URL (no inline image), notes cached in `docs/design/` for every later session.
 - **You review before anything is committed.** Changes stay uncommitted so the IDE shows the diff; you commit, or ask Claude to.
-- **Senior-level code rules.** State is read through `BlocSelector` / `BlocBuilder` / `BlocListener` wrappers, not locals in `build`. Failure-prone code gets a try/catch at its boundary, every catch logs (`appLog`, debug only) and unexpected failures go to the crash tool (`reportError`).
+- **Senior-level code rules.** State is read through `BlocSelector` / `BlocBuilder` / `BlocListener` wrappers, not locals in `build`. Failure-prone code gets a try/catch at its boundary, every catch logs (`appLog`, debug only) and unexpected failures go to the crash tool (`reportError`). The screen never breaks on a silly bug: a widget that throws shows a small fallback, cubit methods run in `safeRun` so nothing stays stuck on loading, images and unknown routes have fallbacks, and `!` / hard `as` casts are flagged in UI code. Crash reports carry flavor, route and the last 30 log lines.
 - **Per project.** Installed with `--scope project`, so it only loads in your Flutter repos.
 
 ## The stack it enforces
@@ -103,8 +103,8 @@ For a brand-new app, run those two commands in your apps workspace folder, then 
 
 - `CLAUDE.md`: short project facts and commands
 - `.claude/rules/`: `principles.md`, `architecture.md`, `state.md`, `network.md`, `errors.md`, `packages.md`, `testing.md`. Path-scoped, so the state rules load only when Claude works on cubits, and so on.
-- `lib/core/`: `createDio` + `AuthInterceptor` (queued refresh), `guard()` → `Result<T>`, `AppFailure`, `TokenStorage`, `Env`, get_it setup, `GoRouter`, light + dark `AppTheme`, `appLog()` (debug-only `debugPrint`), `reportError()` (the one door to the crash tool), `ErrorView` / `EmptyView` + localized failure messages, `MockApiInterceptor` (JSON fixtures in `assets/mock_api/` while the API isn't ready)
-- `lib/bootstrap.dart`: Marionette in debug builds only, with log collection and device config (dark mode, text scale), all in one zone
+- `lib/core/`: `createDio` + `AuthInterceptor` (queued refresh), `guard()` → `Result<T>`, `AppFailure`, `TokenStorage`, `Env`, get_it setup, `GoRouter`, light + dark `AppTheme`, `appLog()` (debug-only `debugPrint`, kept as crash breadcrumbs), `reportError()` (the one door to the crash tool) + `setCrashContext()`, `SafeRun` cubit mixin, `ErrorView` / `EmptyView` / `ErrorFallback` + localized failure messages, `AppNetworkImage`, `RouteErrorPage`, `MockApiInterceptor` (JSON fixtures in `assets/mock_api/` while the API isn't ready)
+- `lib/bootstrap.dart`: global error handlers (`FlutterError.onError`, `PlatformDispatcher.onError`, `AppBlocObserver`, release `ErrorWidget.builder`), Marionette in debug builds only, with log collection and device config (dark mode, text scale), all in one zone
 - `test/`: app, home page, interceptor and error-mapping tests, as examples of the testing rules
 - `.gitattributes`: LF line endings on every OS
 

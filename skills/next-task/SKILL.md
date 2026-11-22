@@ -31,7 +31,7 @@ For each listed scenario:
 Integration tests chosen and `integration_test` missing: add it with `fvm flutter pub add 'dev:integration_test:{"sdk":"flutter"}'`.
 
 - Follow `.claude/rules/` and the existing code patterns. The plan's decisions win over your preferences.
-- In particular: state through `BlocSelector`/`BlocBuilder`/`BlocListener` wrappers, not locals in `build` (`architecture.md`); try/catch at failure-prone boundaries, `appLog` in cubit methods and repository calls, `reportError` for unexpected failures (`errors.md`).
+- In particular: state through `BlocSelector`/`BlocBuilder`/`BlocListener` wrappers, not locals in `build` (`architecture.md`); try/catch at failure-prone boundaries, `appLog` in cubit methods and repository calls, `reportError` for unexpected failures, async cubit methods inside `safeRun`, no `!`/hard `as` in views and cubits, `AppNetworkImage` for network images (`errors.md`, `state.md`).
 - Freezed/JSON changed: `fvm dart run build_runner build -d`.
 - UI from a design: build from the plan's **Design** lines and the `docs/design/<slug>.md` files they point to. A figma.com link that isn't cached yet (in the arguments, the task or the tracker): follow the `figma-frames` skill.
 - Unsure about a package API? Follow `.claude/rules/packages.md` (look it up only on its triggers, cheapest source first).

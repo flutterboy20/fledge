@@ -22,7 +22,9 @@ lib/features/<feature>/
 - `core/network/`: `createDio` is the only place that creates Dio. Interceptors and `guard` live here.
 - `core/result/`: `Result<T>` (`Success` / `Failure`) and `AppFailure`. Repositories never throw to the UI.
 - `core/di/injection.dart`: get_it registrations. Repositories are lazy singletons; cubits are created in pages, not in get_it.
-- `core/router/app_router.dart`: one `GoRouter`. Route paths as constants on each page (`static const path = '/login';`).
+- `core/router/app_router.dart`: one `GoRouter`. Route paths as constants on each page (`static const path = '/login';`). Unknown paths go to `RouteErrorPage` (`errorBuilder`); the current route pattern is sent to crash reports.
+- `core/state/safe_run.dart`: the `SafeRun` mixin every cubit uses for its async methods (`state.md`).
+- `core/debug/`: `appLog`, breadcrumbs, `reportError` and `setCrashContext` (`errors.md`).
 - `core/env/env.dart`: values from `--dart-define-from-file`. Never put secrets there (they ship inside the app).
 
 ## Models
@@ -53,6 +55,8 @@ BlocSelector<LoginCubit, LoginState, bool>(
 ### Widgets
 - Every screen that loads data handles four states: loading, empty, error, success. Use `ErrorView(failure:, onRetry:)` and `EmptyView()` from `core/widgets/`; show failures with `failure.localized(context.l10n)`, never `failure.message` (that one is for logs).
 - Strings through l10n (`context.l10n`). Colors and text styles from `Theme.of(context)`, never hardcoded.
+- Network images through `AppNetworkImage(url, width:, height:)` from `core/widgets/`, never `Image.network`.
+- No `!` or hard `as` casts in views and cubits (`errors.md` "Nothing breaks the screen").
 - Keep widgets small; extract a widget class (not a method) when a build method passes ~80 lines.
 - Give important interactive widgets a `ValueKey` (`Key('login_submit')`) so agents and tests can target them reliably.
 - Marionette (debug only) lets the agent drive the app. Material widgets work as is; a custom tappable or input widget must be registered in the Marionette configuration (see marionette.leancode.co/docs/configure) or the agent can't see it.

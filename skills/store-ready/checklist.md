@@ -31,7 +31,9 @@ Check each item against the actual project files. Store requirements change: whe
 - [ ] No secrets in `env/*.json` or source (they ship in the binary)
 - [ ] Dio logging off outside development; no `print`/debug output
 - [ ] `MarionetteBinding` initialized only under `kDebugMode`
-- [ ] Crash tool (Crashlytics / Sentry / Datadog) wired into `reportError` `_send` and initialized for production; a test error reached its console
+- [ ] Crash tool (Crashlytics / Sentry / Datadog) wired into `reportError` `_send` and initialized for production; a test error reached its console with the `flavor` and `route` keys and breadcrumbs
+- [ ] Web build (if any) uses a crash tool that supports web (Crashlytics doesn't)
+- [ ] `bootstrap.dart` still sets `ErrorWidget.builder = errorFallbackBuilder` outside debug; every async cubit method uses `safeRun`; `check.dart --strict` finds no `!`, hard `as` or `Image.network` in views/cubits
 - [ ] No empty `catch` blocks; catches log and report per `.claude/rules/errors.md`
 - [ ] `USE_MOCK_API` absent or false in `env/staging.json` and `env/production.json`
 - [ ] `fvm flutter analyze` clean, `fvm flutter test` green

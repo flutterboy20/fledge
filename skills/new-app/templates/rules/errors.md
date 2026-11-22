@@ -37,5 +37,14 @@ Future<Result<Settings>> load() async {
 ## Crash reporting
 - `reportError(e, s, reason: '[Class.method] what failed')` from `core/debug/error_reporter.dart` is the only place that talks to the crash tool (Crashlytics, Sentry or Datadog, whichever the project uses; see CLAUDE.md "Project notes"). Features never call the SDK directly.
 - Report **unexpected** failures: `UnknownFailure`, server 5xx, parse errors, plugin/SDK errors, impossible states. Don't report **expected** ones (validation, 401, no network, timeouts, 4xx): `appLog` only.
-- Uncaught errors are already reported as fatal from `bootstrap.dart` (`FlutterError.onError`, `PlatformDispatcher.instance.onError`); `AppBlocObserver.onError` reports non-fatal. Don't duplicate those.
+- Uncaught errors are already reported from `bootstrap.dart`: `PlatformDispatcher.instance.onError` as fatal, `FlutterError.onError` as fatal for build/layout/paint errors and non-fatal for failed image loads and silent errors (`isFatalFlutterError`). `AppBlocObserver.onError` reports non-fatal. Don't duplicate those.
 - `reportError` logs too, so don't add an `appLog` next to it.
+- Every report carries context: the keys from `setCrashContext` (`flavor` from `bootstrap.dart`, `route` from the router, add your own such as an anonymous `user_id` after login) and the last 30 `appLog` lines as breadcrumbs. Breadcrumbs are kept in release builds too, which is one more reason `appLog` messages never hold personal data.
+
+## Nothing breaks the screen
+A bug may still happen; the user must never see a broken or stuck screen because of it. Each layer is already wired; keep using them:
+- **Widget build throws**: release and profile builds show `ErrorFallback` (`core/widgets/error_fallback.dart`) in place of that widget, and the rest of the screen keeps working. Debug keeps the red screen so you see the bug.
+- **Cubit method throws** outside a `Result`: wrap the body in `safeRun` (`core/state/safe_run.dart`, see `state.md`). It reports and emits the failure state, so the screen never stays on loading.
+- **Network images**: `AppNetworkImage`, never `Image.network` (hook-checked). It shows a placeholder while loading and a broken-image box on failure.
+- **Unknown route or bad deep link**: `GoRouter.errorBuilder` shows `RouteErrorPage` with a way home.
+- **Null and casts in UI/state code** (`view/`, `cubit/`, `bloc/`): no `!` and no hard `as Foo` (hook-checked). Handle null with `?.`, `??` or `if (x case final v?)`; cast with a pattern or `as Foo?`. Data you don't control is parsed in the repository, inside `guard()` or a try/catch.

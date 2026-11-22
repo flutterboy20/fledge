@@ -15,17 +15,31 @@ class Finding {
 }
 
 class _Rule {
-  const _Rule(this.pattern, this.message, {this.appliesTo});
+  const _Rule(this.pattern, this.message, {this.appliesTo, this.code = false});
 
   final RegExp pattern;
   final String message;
 
   /// Normalized path ('/' separators) -> whether the rule applies.
   final bool Function(String path)? appliesTo;
+
+  /// Match code only: string literals are blanked first, so `'Saved!'`
+  /// doesn't look like a null check.
+  final bool code;
 }
 
 bool _notIn(String path, List<String> parts) =>
     !parts.any((p) => path.contains(p));
+
+/// UI and state code: a crash here isn't behind `guard()` or a repository
+/// try/catch, so it breaks the screen.
+bool _uiOrState(String p) =>
+    p.contains('/lib/') &&
+    (p.contains('/view/') || p.contains('/cubit/') || p.contains('/bloc/'));
+
+final _stringLiteral = RegExp(r'''r?'(?:[^'\\]|\\.)*'|r?"(?:[^"\\]|\\.)*"''');
+
+String _stripStrings(String line) => line.replaceAll(_stringLiteral, "''");
 
 final _rules = <_Rule>[
   _Rule(
@@ -81,6 +95,30 @@ final _rules = <_Rule>[
     appliesTo: (p) =>
         p.contains('/lib/') &&
         _notIn(p, ['/core/debug/', '/bootstrap.dart', '/main_']),
+  ),
+  // Things that break a screen at runtime (rules/errors.md "Nothing breaks
+  // the screen").
+  _Rule(
+    RegExp(r'(?<=[\w)\]])!(?!=)'),
+    '`!` null check in UI/state code - handle null (`?.`, `??`, '
+    '`if (x case final v?)`), or move it behind a try/catch in the '
+    'repository (rules/errors.md)',
+    appliesTo: _uiOrState,
+    code: true,
+  ),
+  _Rule(
+    RegExp(r'\bas\s+[A-Z]\w*(?:<[^;]*?>)?(?![?\w<>])'),
+    'hard `as` cast in UI/state code - use a pattern (`if (x case Foo f)`) '
+    'or `as Foo?`, or cast in the repository behind a try/catch '
+    '(rules/errors.md)',
+    appliesTo: _uiOrState,
+    code: true,
+  ),
+  _Rule(
+    RegExp(r'(?<![\w.])(Image\.network|CachedNetworkImage)\('),
+    'network image without a fallback - use AppNetworkImage '
+    '(core/widgets/app_network_image.dart, rules/errors.md)',
+    appliesTo: (p) => p.contains('/lib/') && _notIn(p, ['/core/widgets/']),
   ),
   // Weakened tests: green by lowering the bar instead of fixing the code.
   _Rule(
@@ -161,8 +199,9 @@ List<Finding> checkSource(String path, String source, {bool strict = false}) {
             lines[i - 1].contains('fledge:allow'))) {
       continue;
     }
+    final code = _stripStrings(line);
     for (final rule in rules) {
-      if (rule.pattern.hasMatch(line)) {
+      if (rule.pattern.hasMatch(rule.code ? code : line)) {
         findings.add(Finding(path, i + 1, rule.message));
       }
     }
