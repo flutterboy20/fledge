@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "state": "bloc",
+  "router": "go_router",
+  "network": "dio",
+  "di": "get_it",
+  "models": "freezed",
+  "layout": "feature-first",
+  "dirs": {
+    "state": ["cubit", "bloc"],
+    "view": ["view"],
+    "network": ["lib/core/network"],
+    "theme": ["lib/core/theme"],
+    "debug": ["lib/core/debug"],
+    "widgets": ["lib/core/widgets"]
+  },
+  "names": {
+    "log": "appLog",
+    "report": "reportError",
+    "networkImage": "AppNetworkImage"
+  },
+  "flavors": ["development", "staging", "production"],
+  "legacy": {},
+  "checksOff": []
+}

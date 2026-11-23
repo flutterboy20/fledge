@@ -24,12 +24,12 @@ If only a feature name was given, ask once: "Paste the ticket, any developer con
 - Read `CLAUDE.md`. If `docs/features/<feature>/` already exists, stop and ask: extend it, or start over?
 - **Code map** (skip in a fresh app with no features yet; then `lib/core/` is the map): send the `Explore` subagent (thoroughness "medium") so the searching stays out of this session. Ask it for at most 15 lines, file paths only, no code:
   - files and folders this feature will touch or sit next to
-  - the closest existing feature to copy patterns from (repository, cubit, view, tests)
-  - `lib/core/` pieces to reuse (widgets, network, storage)
+  - the closest existing feature to copy patterns from (repository, state holder, view, tests)
+  - shared pieces to reuse (`lib/core/` or the app's shared folders in `.claude/fledge.json`: widgets, network, storage)
   - gotchas it saw (odd patterns, missing pieces, TODOs in the area)
   Check one or two of its claims yourself. Wrong or vague? Re-run it with sharper questions instead of planning on it. The result goes into the plan's **Code map** section.
 - **Figma links** (only the linked frames): follow the `figma-frames` skill. It caches each frame in `docs/design/<slug>.md` + `.png`. The plan's **Design** section lists those files per screen, so build sessions read them instead of calling Figma again.
-- **API not ready?** Plan the first task against `MockApiInterceptor` fixtures (`.claude/rules/network.md`), with a later task to switch to the real endpoint.
+- **API not ready?** Plan the first task against mock fixtures (`MockApiInterceptor` in fledge's Dio setup, a fake repository otherwise; `.claude/rules/network.md`), with a later task to switch to the real endpoint.
 
 ## 3. Grill (short)
 Ask questions **one at a time** until every decision that changes the code is made. Rules:
@@ -42,8 +42,8 @@ Interview style adapted from Matt Pocock's `grill-me` skill.
 
 ## 4. Choose the tests (always ask, last question)
 Ask which test types this feature gets. Let the user pick several, or none:
-- **Unit**: repository and cubit/bloc logic (`mocktail`, `bloc_test`)
-- **Widget**: screens render each state, taps call the cubit
+- **Unit**: repository and state logic (tools per `state.md` › Tests and `network.md` › Tests)
+- **Widget**: screens render each state, taps call the state holder
 - **Golden**: pixel snapshots of key screens (`alchemist`), light + dark
 - **Integration**: full flow on a device (`integration_test`)
 
@@ -52,7 +52,7 @@ Write only what was chosen. Never add test types or scenarios the user didn't pi
 
 ## 5. Split into tasks
 - 3 to 8 tasks. Each one fits in one session and ends with something testable.
-- Prefer vertical slices: the first task should be the thinnest path that works end to end where possible (for example: repository + cubit + bare screen for the happy path), then add edges.
+- Prefer vertical slices: the first task should be the thinnest path that works end to end where possible (for example: repository + state holder + bare screen for the happy path), then add edges.
 - Each task lists **Done when** (checks a session can run), **Tests** (only the chosen types and the scenarios that belong to this task, or "none"), **Depends on** (task numbers or none), **Touches** (folders).
 
 ## 6. Write the files

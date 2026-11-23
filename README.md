@@ -32,15 +32,18 @@ AI agents write Flutter fast but drift: big specs go stale, long sessions lose c
 - **Senior-level code rules.** State is read through `BlocSelector` / `BlocBuilder` / `BlocListener` wrappers, not locals in `build`. Failure-prone code gets a try/catch at its boundary, every catch logs (`appLog`, debug only) and unexpected failures go to the crash tool (`reportError`). The screen never breaks on a silly bug: a widget that throws shows a small fallback, cubit methods run in `safeRun` so nothing stays stuck on loading, images and unknown routes have fallbacks, and `!` / hard `as` casts are flagged in UI code. Crash reports carry flavor, route and the last 30 log lines.
 - **Per project.** Installed with `--scope project`, so it only loads in your Flutter repos.
 
-## The stack it enforces
+## The stack
 
-Cubit by default (Bloc only with a reason) · freezed + json_serializable · Dio with an auth/refresh interceptor · go_router · get_it · flavors (development, staging, production) · crash reporting through one `reportError()` (Crashlytics, Sentry or Datadog) · very_good_analysis · bloc_test, mocktail, alchemist goldens.
+**New apps** (`new-app`): Cubit by default (Bloc only with a reason) · freezed + json_serializable · Dio with an auth/refresh interceptor · go_router · get_it · flavors (development, staging, production) · crash reporting through one `reportError()` (Crashlytics, Sentry or Datadog) · very_good_analysis · bloc_test, mocktail, alchemist goldens.
+
+**Existing apps** (`adapt`): fledge fits your stack instead. It detects state management, router, HTTP client, DI, models and folders, writes `.claude/fledge.json`, and builds the rules and edit checks from ready-made packs (state: Cubit/Bloc, Riverpod, Provider, GetX · router: go_router, auto_route, Navigator · network: Dio, http) or, for anything else, from your own code. Nothing is migrated.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `/fledge:new-app <name>` | Very Good CLI base, packages, core code (Dio, Result, DI, router, env), project rules, per-project plugins, crash tool setup |
+| `/fledge:adapt [--check-only]` | Existing app: detects its stack and folders, confirms with you, writes `.claude/fledge.json`, and fits the rules, `CLAUDE.md` and edit checks to it; dry-runs the checks over your code. Re-run after a library change |
 | `/fledge:plan-feature <feature>` | Takes the ticket, your developer context and test cases; short interview including which test types to write (unit, widget, golden, integration, none); then writes `<f>_plan.md`, `<f>_tasks.md`, `<f>_tracker.md` |
 | `/fledge:next-task [feature] [n]` | Picks the next task whose dependencies are done, builds it test-first, verifies, writes the handoff note, leaves the diff uncommitted for your review |
 | `/fledge:ticket <rough text>` | Bug, design tweak or enhancement without the tracker; offers `plan-feature` if it turns out big |
@@ -55,7 +58,7 @@ Cubit by default (Bloc only with a reason) · freezed + json_serializable · Dio
 
 Claude may run `verify`, `debug` and `figma-frames` on its own; every other skill runs only when you type it.
 Agents: `flutter-reviewer` (read-only review: rules, bugs, security, performance, accessibility, platform) and `test-writer`.
-Hooks: post-edit (fix, format, codegen, analyze, fledge rule check), stop-gate (before a turn ends: analyze + tests for changed files, and a suggested commit message whenever the turn changed files; blocks once, then warns; cached when green) and session start (prints open features and the next task).
+Hooks: post-edit (fix, format, codegen, analyze, fledge rule check), stop-gate (before a turn ends: analyze + tests for changed files, and a suggested commit message whenever the turn changed files; blocks once, then warns; cached when green) and session start (prints open features and the next task, and suggests `/fledge:adapt` in an app without a stack profile). The rule checks read `.claude/fledge.json`, so they only flag what is wrong for the app's own stack, in its own folders.
 Guards: `new-app` writes `.claude/settings.json` that blocks edits to generated files and asks before `git commit` / `git push` and anything that can wipe uncommitted work (`git reset --hard`, `checkout --`, `restore`, `clean`, `stash drop`, `rm -rf`). The rule check also blocks weakened tests (`skip:`, `@Skip`, `anything` matchers, `// ignore` without a reason).
 Planning: `plan-feature` sends an Explore subagent to write a short **Code map** into the plan (so build sessions don't re-search), and shows the 2-3 riskiest assumptions before you approve. `CLAUDE.md` uses `<important if>` blocks so must-follow lines get attention when they apply.
 MCP: `marionette` (drive the running debug app) and `context7` (current library docs, used only on the triggers in `rules/packages.md`), bundled with the plugin. Figma (your own Figma MCP) through the `figma-frames` skill.
@@ -102,7 +105,8 @@ For a brand-new app, run those two commands in your apps workspace folder, then 
 ## What `new-app` puts in each app
 
 - `CLAUDE.md`: short project facts and commands
-- `.claude/rules/`: `principles.md`, `architecture.md`, `state.md`, `network.md`, `errors.md`, `packages.md`, `testing.md`. Path-scoped, so the state rules load only when Claude works on cubits, and so on.
+- `.claude/fledge.json`: the stack profile (state, router, network, DI, folders, names) that hooks, doctor and the skills read
+- `.claude/rules/`: `principles.md`, `architecture.md`, `state.md`, `routing.md`, `network.md`, `errors.md`, `packages.md`, `testing.md`. `state.md`, `routing.md` and `network.md` come from the stack packs in `skills/new-app/templates/stacks/`. Path-scoped, so the state rules load only when Claude works on state or UI code, and so on.
 - `lib/core/`: `createDio` + `AuthInterceptor` (queued refresh), `guard()` → `Result<T>`, `AppFailure`, `TokenStorage`, `Env`, get_it setup, `GoRouter`, light + dark `AppTheme`, `appLog()` (debug-only `debugPrint`, kept as crash breadcrumbs), `reportError()` (the one door to the crash tool) + `setCrashContext()`, `SafeRun` cubit mixin, `ErrorView` / `EmptyView` / `ErrorFallback` + localized failure messages, `AppNetworkImage`, `RouteErrorPage`, `MockApiInterceptor` (JSON fixtures in `assets/mock_api/` while the API isn't ready)
 - `lib/bootstrap.dart`: global error handlers (`FlutterError.onError`, `PlatformDispatcher.onError`, `AppBlocObserver`, release `ErrorWidget.builder`), Marionette in debug builds only, with log collection and device config (dark mode, text scale), all in one zone
 - `test/`: app, home page, interceptor and error-mapping tests, as examples of the testing rules

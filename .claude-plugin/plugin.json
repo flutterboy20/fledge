@@ -1,10 +1,10 @@
 {
   "name": "fledge",
   "displayName": "fledge",
-  "version": "0.4.0",
-  "description": "Flutter AI workflow: scaffold apps, plan features into session-sized tasks, build test-first, debrief visually, and ship to the stores. Cubit/Bloc, freezed, Dio, go_router.",
+  "version": "0.5.0",
+  "description": "Flutter AI workflow: scaffold apps, plan features into session-sized tasks, build test-first, debrief visually, and ship to the stores. New apps get Cubit/Bloc, freezed, Dio, go_router; existing apps keep their own stack (adapt).",
   "license": "MIT",
-  "keywords": ["flutter", "dart", "bloc", "cubit", "workflow", "tdd"],
+  "keywords": ["flutter", "dart", "bloc", "cubit", "riverpod", "provider", "getx", "workflow", "tdd"],
   "mcpServers": {
     "marionette": {
       "command": "dart",

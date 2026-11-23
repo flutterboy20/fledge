@@ -141,13 +141,21 @@ claude plugin marketplace add git@github.com:flutterboy20/fledge.git
 
 ## 3. Add fledge to an existing Flutter app
 
-There is no separate "adopt" command yet. `doctor` copies the rule files, settings and templates into an app, and a few steps are done by hand. Read 3.1 first: fledge's rules and checks assume its stack.
+Install the plugins, then run `/fledge:adapt` once. It reads your app, and fledge works with **your** stack from then on. Your code isn't migrated or rewritten.
 
-### 3.1 Check the fit
+### 3.1 What adapt fits to
 
-fledge's rules and automatic checks assume **Cubit/Bloc, freezed, Dio, go_router and get_it**. On that stack (or close to it) everything works as described. On another stack (Riverpod, Provider, GetX, http):
-- the rule files in `.claude/rules/` describe patterns your app doesn't use, so edit them to match your app after step 3.4
-- some automatic checks will flag normal code for your stack (for example `context.watch` is how Provider works). Mark those lines with `// fledge:allow <reason>`, or keep the plugin for planning, tickets, verify, demo and PRs and expect some noise from the edit checks.
+adapt detects your state management, router, HTTP client, DI, models and folders, shows what it found with the evidence, and asks you to confirm. Then it writes `.claude/fledge.json` (the stack profile) and builds the rules, `CLAUDE.md` and the edit checks around it.
+
+| Area | Ready-made rules | Anything else |
+|---|---|---|
+| State | Cubit/Bloc, Riverpod, Provider (ChangeNotifier), GetX | MobX, setState, home-grown: rules written from your own code |
+| Router | go_router, auto_route, Navigator | beamer, GetX routing, others: written from your code |
+| Network | Dio, http | chopper, retrofit, GraphQL: written from your code |
+
+fledge's conventions carry over in your stack's terms: read state by wrapping the smallest widget (`BlocSelector`, `ref.watch(...select)`, `Selector`, `Obx`), nothing fails silently, no navigation inside state holders, tests you choose per feature. Edit checks that don't fit your stack are off (Provider's `context.watch` is fine in a Provider app), and adapt asks before turning off a check that would flag lots of your existing code.
+
+Until you run adapt, a session in the app starts with a one-line reminder, and the rules assume fledge's defaults (Cubit/Bloc, go_router, Dio).
 
 ### 3.2 Pin Flutter with FVM
 
@@ -170,25 +178,24 @@ claude plugin install dart-flutter@dart-flutter --scope project
 claude
 ```
 
-### 3.4 Bring in the rules, settings and templates
+### 3.4 Fit fledge to the app
 
 Inside Claude Code:
 
 ```
-/fledge:doctor
+/fledge:adapt
 ```
 
-It checks your machine and the app, then lists which fledge files are missing or different and asks before changing anything. Accept:
-- `.claude/rules/*.md` (then edit them to match your app, see 3.1)
-- `.claude/settings.json` permissions (blocks edits to generated files, asks before commit/push and anything that can wipe uncommitted work)
-- `CLAUDE.md`: fill in the app name, description and "App settings" (dark mode supported or not)
-- `.github/PULL_REQUEST_TEMPLATE.md` and `.gitattributes`
+1. It shows a table: what it detected, the evidence, and which rules it will use. Correct any row in one reply. If your app is mid-migration (say Provider → Riverpod), it asks which one new code should use.
+2. It asks whether to add the small pieces fledge's rules rely on that your app lacks: a debug-only log function and one crash-report wrapper (`appLog`, `reportError`), a safe network image widget, and the Marionette binding (3.5). They don't touch your state, routing or networking.
+3. It writes `.claude/fledge.json`, `.claude/rules/` (your own rule files are kept), `CLAUDE.md` (an existing one is kept; fledge's blocks are added under it), `.claude/settings.json` permissions and `.gitignore` lines.
+4. Dry run: it runs the edit checks over your whole app and shows counts per check, then records your analyze and test results as the starting point. It fixes nothing in your existing code.
 
-Decline core files you don't want (`lib/core/**`, `bootstrap.dart`). Your app's architecture stays yours. doctor never overwrites DI registrations or routes and never commits.
+Review the diff and commit it yourself. `/fledge:adapt --check-only` shows what it would detect without changing anything. Changed a library later? Run `/fledge:adapt` again; it shows only what changed.
 
 ### 3.5 Let Claude see the running app (for verify and demo)
 
-Add the debug-only Marionette binding:
+adapt adds this when you say yes in 3.4. By hand: add the debug-only Marionette binding:
 
 ```bash
 fvm flutter pub add marionette_flutter
@@ -217,7 +224,7 @@ Give important buttons and fields a key (`key: const Key('login_submit')`) so fl
 
 ### 3.6 Finish
 
-Append to `.gitignore`:
+adapt appends these to `.gitignore` (check they're there):
 
 ```
 docs/**/demo/*.webm
@@ -291,6 +298,8 @@ claude plugin update fledge@fledge      # run inside each app
 
 Restart Claude Code, then run `/fledge:doctor` in each app to pull in rule and template changes.
 
+Coming from fledge 0.4 or older: run `/fledge:adapt` once first. Those apps have no stack profile yet; adapt detects the Cubit/Dio stack, writes the profile and moves the rules to the new layout (`state.md`, `routing.md`, `network.md`), keeping your own lines.
+
 ## 6. Troubleshooting
 
 | Symptom | Fix |
@@ -301,4 +310,5 @@ Restart Claude Code, then run `/fledge:doctor` in each app to pull in rule and t
 | `marketplace add` asks for credentials or 404s | `gh auth login` with an account that can see `flutterboy20/fledge`, then `gh auth setup-git`; or use the SSH URL |
 | Claude can't tap a widget | give it a `Key`, or register the custom widget in Marionette's configuration |
 | `/fledge:demo` says ffmpeg not found | `winget install ffmpeg` / `brew install ffmpeg`, new terminal |
-| Edit hook flags code that's right for your app | `// fledge:allow <reason>` on that line, or edit the matching `.claude/rules/` file |
+| Edit hook flags code that's right for your app | `// fledge:allow <reason>` on that line; for a whole check, add its id (shown in `[brackets]` after the message) to `checksOff` in `.claude/fledge.json`. Wrong stack detected: `/fledge:adapt` |
+| Session starts with "not set up for this app yet" | `/fledge:adapt` |

@@ -12,6 +12,10 @@ T="$PLUGIN/skills/new-app/templates"
 
 mkdir -p .claude/rules lib/core/debug lib/core/result
 cp "$T"/rules/*.md .claude/rules/
+cp "$T/stacks/state/bloc.md" .claude/rules/state.md
+cp "$T/stacks/router/go_router.md" .claude/rules/routing.md
+cp "$T/stacks/network/dio.md" .claude/rules/network.md
+cp "$T/fledge.json" .claude/fledge.json
 cp "$T/claude-settings.json" .claude/settings.json
 
 for f in core/debug/agent_log.dart core/debug/error_reporter.dart \

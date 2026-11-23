@@ -12,13 +12,13 @@ Chosen tests are written first: write the failing test, run it, see it fail for 
 
 | Type | Tool | What to test |
 |---|---|---|
-| Unit: repository | `mocktail` mock of `Dio` | success maps to model, `DioException` maps to `AppFailure` |
-| Unit: cubit / bloc | `bloc_test` + mocked repository | the exact sequence of states for each public method |
-| Widget | `testWidgets` with a mocked cubit (`MockCubit` from bloc_test) | each state renders the right thing; taps call the right cubit method |
+| Unit: repository | `network.md` › Tests (fledge default: `mocktail` mock of `Dio`) | success maps to model, each failure maps to the right `AppFailure` |
+| Unit: state | `state.md` › Tests (fledge default: `bloc_test` + mocked repository) | the exact sequence of states for each public method |
+| Widget | `testWidgets` with the state holder faked as `state.md` › Tests says | each state renders the right thing; taps call the right method |
 | Golden | `alchemist`, tag `golden` | the chosen screens; light + dark |
 | Integration | `integration_test` in `integration_test/` | the chosen end-to-end flows on a device |
 
-- Mirror `lib/` paths under `test/` (`lib/features/auth/cubit/login_cubit.dart` → `test/features/auth/cubit/login_cubit_test.dart`).
+- Mirror `lib/` paths under `test/` (`lib/features/auth/cubit/login_cubit.dart` → `test/features/auth/cubit/login_cubit_test.dart`). An app without tests yet: start that mirror with the first test.
 - One behavior per test. Name tests as sentences: `emits [loading, success] when login succeeds`.
 - Test behavior, not implementation: no asserting on private fields or call counts that don't matter.
 - Shared test helpers go in `test/helpers/` (`pumpApp` wraps l10n + theme).

@@ -13,7 +13,7 @@ Feature: `$ARGUMENTS` (if empty, list features under `docs/features/` and ask).
 - `docs/features/<f>/<f>_plan.md`, `<f>_tasks.md`, `<f>_tracker.md`
 - Base: the branch `feat/<f>` started from (usually `main`; `git merge-base HEAD main`). The user commits by hand, so don't rely on commit messages.
 - Commits: `git log --oneline <base>..HEAD`; files changed: `git diff --stat <base>` (includes uncommitted work) plus untracked files from `git status --short`
-- Tests added: count `test(`, `testWidgets(`, `blocTest` in the changed and untracked test files
+- Tests added: count `test(`, `testWidgets(`, `blocTest(` in the changed and untracked test files
 - Screenshots in `docs/features/<f>/shots/`
 - Skim the feature's code only enough to draw the architecture correctly
 
@@ -31,7 +31,7 @@ Start from `${CLAUDE_SKILL_DIR}/templates/debrief.html` and fill every `{{...}}`
 | `TASK_FLOW_MERMAID` | `flowchart LR` of tasks with their dependencies; done tasks get `:::done` with a `classDef done` |
 | `TASKS` | `<li><span class="n">1</span><div><b>Title</b><small>one line: what it delivered</small></div></li>` |
 | `DECISIONS` | 3-6 `<li><b>Decision</b> - why</li>` from the plan and tracker notes |
-| `ARCH_MERMAID` | `flowchart LR` (keeps it short) of the real classes: View → Cubit → Repository → Dio/interceptors → API, plus storage/router if used |
+| `ARCH_MERMAID` | `flowchart LR` (keeps it short) of the real classes: View → state holder (Cubit, Notifier, ViewModel, Controller) → Repository → HTTP client → API, plus storage/router if used |
 | `SEQUENCE_MERMAID` | `sequenceDiagram` of the main user flow, 6-12 steps |
 | `SHOTS` | `<figure><img src="shots/x.png" alt="..."><figcaption>...</figcaption></figure>`; if none, `<p>No screenshots captured.</p>` |
 | `NOTES` | 2-4 points for a future reader: limits, follow-ups, gotchas |

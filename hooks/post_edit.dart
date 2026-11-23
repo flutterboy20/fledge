@@ -73,7 +73,11 @@ void _checkRules(String path, String? root) {
   final rel = root != null && abs.startsWith(root)
       ? abs.substring(root.length + 1)
       : path;
-  final findings = checkSource(rel, File(path).readAsStringSync());
+  final findings = checkSource(
+    rel,
+    File(path).readAsStringSync(),
+    profile: _profile(root),
+  );
   if (findings.isEmpty) return;
   stderr
     ..writeln(
@@ -82,6 +86,17 @@ void _checkRules(String path, String? root) {
     )
     ..writeln(findings.join('\n'));
   exit(2);
+}
+
+/// The app's stack profile: next to its pubspec.yaml, else in the project
+/// Claude Code was started in, else fledge's defaults.
+Profile _profile(String? root) {
+  final project = Platform.environment['CLAUDE_PROJECT_DIR'];
+  for (final dir in [root, project]) {
+    if (dir == null) continue;
+    if (File('$dir/.claude/fledge.json').existsSync()) return Profile.load(dir);
+  }
+  return const Profile();
 }
 
 /// Nearest folder above [dir] that has a pubspec.yaml.

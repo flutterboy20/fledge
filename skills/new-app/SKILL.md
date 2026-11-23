@@ -1,6 +1,6 @@
 ---
 name: new-app
-description: Scaffold a new production-ready Flutter app with the fledge stack (Very Good CLI base, flavors, Cubit/Bloc, freezed, Dio, go_router, get_it), project rules, and per-project Claude Code plugins.
+description: Scaffold a new production-ready Flutter app with the fledge stack (Very Good CLI base, flavors, Cubit/Bloc, freezed, Dio, go_router, get_it), project rules, and per-project Claude Code plugins. For an existing app use adapt instead.
 argument-hint: "<app_name> [one-line description]"
 disable-model-invocation: true
 ---
@@ -52,7 +52,7 @@ fvm flutter pub add dev:build_runner dev:freezed dev:json_serializable dev:bloc_
 
 ## 5. Claude setup for this project
 1. Copy `templates/CLAUDE.md` to the app root; fill `{{APP_NAME}}`, `{{APP_DESCRIPTION}}`, and `{{DARK_MODE}}` (`supported` or `not supported`).
-2. Copy `templates/rules/*.md` to `.claude/rules/`, and `templates/claude-settings.json` to `.claude/settings.json` (merge if the file exists). It blocks edits to generated files and makes `git commit` / `git push` ask first.
+2. Copy `templates/fledge.json` to `.claude/fledge.json` (the stack profile: fledge's defaults; see `templates/stacks/profile.md`). Copy `templates/rules/*.md` to `.claude/rules/`, then the default stack packs: `templates/stacks/state/bloc.md` → `.claude/rules/state.md`, `stacks/router/go_router.md` → `routing.md`, `stacks/network/dio.md` → `network.md` (as is, `fledge:pack` line included). Copy `templates/claude-settings.json` to `.claude/settings.json` (merge if the file exists). It blocks edits to generated files and makes `git commit` / `git push` ask first.
 3. Install plugins for this project only:
    ```
    claude plugin install fledge@fledge --scope project

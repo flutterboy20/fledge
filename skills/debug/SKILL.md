@@ -17,15 +17,15 @@ Problem: `$ARGUMENTS`
   - App behavior: drive the flow with the **marionette** tools, then read `get_logs`. Dart MCP: `get_runtime_errors` for runtime errors; `widget_inspector` `getWidgetTree` only with `summaryOnly: true` (the full tree is huge).
   - Looks wrong against a design (figma.com link or `docs/design/`): follow the `figma-frames` skill and compare a Design | Built pair.
 - Check recent changes: `git diff`, `git log --oneline -10` on the files involved.
-- Trace the data through the layers: view → cubit (which state was emitted?) → repository (what did `guard` return?) → Dio (request/response). Find where it first goes wrong.
+- Trace the data through the layers: view → state holder (cubit, notifier, view model, controller: which state was set?) → repository (what result came back?) → HTTP client (request/response). Find where it first goes wrong. The app's stack: `.claude/fledge.json`.
 
 ## 2. Compare
 Find similar code that works (another feature, another screen, the template in `lib/core/`). List every difference, however small. Common Flutter causes worth checking:
-- state not emitted, or equal to the previous state (missing freezed field, stale generated file: rerun build_runner)
-- `emit` after close, missing `await`, `BuildContext` used across an async gap
-- widget not rebuilding: `BlocBuilder` listening to the wrong cubit or using `buildWhen` wrongly
+- state not emitted, or equal to the previous state (missing freezed field / `==`, stale generated file: rerun build_runner)
+- state set after the holder was closed or disposed, missing `await`, `BuildContext` used across an async gap
+- widget not rebuilding: listening to the wrong holder, a wrong `buildWhen` / `select`, `read` used where `watch` was needed, a missing `notifyListeners()` or `.obs`
 - unbounded constraints (`Column` inside `ListView`, `Expanded` outside a flex)
-- route path or redirect mismatch in go_router
+- route path, guard or redirect mismatch in the router
 - JSON key mismatch between the API and `@JsonKey`
 
 ## 3. Test one hypothesis at a time

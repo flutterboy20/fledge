@@ -5,7 +5,7 @@
 Built with the **fledge** workflow. Rules live in `.claude/rules/` and load automatically.
 
 ## Stack
-Flutter (pinned in `.fvmrc`) · Cubit by default, Bloc when needed · freezed + json_serializable · Dio · go_router · get_it · crash tool via `reportError()` (see Project notes)
+Flutter (pinned in `.fvmrc`) · Cubit by default, Bloc when needed · freezed + json_serializable · Dio · go_router · get_it · crash tool via `reportError()` (see Project notes). Machine-readable profile (hooks and skills read it): `.claude/fledge.json`.
 
 ## Layout
 - `lib/core/`: shared infra (network, di, router, env, storage, result, theme, widgets)

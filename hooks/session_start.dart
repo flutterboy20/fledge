@@ -1,6 +1,7 @@
 // fledge SessionStart hook: prints a one-line status per open feature,
 // read from docs/features/*/*_tracker.md, so every fresh session knows
-// where work stands. Prints nothing when there is nothing open.
+// where work stands, and suggests /fledge:adapt in a Flutter app that has no
+// stack profile yet. Prints nothing when there is nothing to say.
 import 'dart:io';
 
 import 'lib/worktree.dart';
@@ -10,6 +11,18 @@ Future<void> main() async {
       Platform.environment['CLAUDE_PROJECT_DIR'] ?? Directory.current.path;
   // Baseline for the stop-gate: changes already here aren't this turn's.
   await rememberWorktree(root);
+
+  // A Flutter app fledge hasn't been fitted to yet (installed into an
+  // existing app, or set up before stack profiles existed).
+  if (File('$root/pubspec.yaml').existsSync() &&
+      !File('$root/.claude/fledge.json').existsSync()) {
+    stdout.writeln(
+      'fledge · not set up for this app yet: no .claude/fledge.json. Until '
+      'then the rules and checks assume Cubit/Bloc, go_router and Dio. '
+      'Tell the user once: run /fledge:adapt to fit fledge to this app\'s '
+      'stack.',
+    );
+  }
 
   final features = Directory('$root/docs/features');
   if (!features.existsSync()) exit(0);
