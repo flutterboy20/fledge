@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 Arguments: `$ARGUMENTS` (feature, optional task number)
 
+**Any app.** Commands are written with `fvm`: drop it when the app has no `.fvmrc`. No `.claude/rules/` (skills-only mode, or an app fledge didn't set up): follow the app's own code instead. Read 2-3 files of the same kind first and match their state handling, error handling, logging and tests.
+
 ## 1. Pick the task
 - No feature given: list every `docs/features/*/*_tracker.md` that has `todo` rows (feature, done/total, next task) and ask which one.
 - Read only that feature's three files: `<f>_plan.md` (decisions), `<f>_tasks.md`, `<f>_tracker.md` (notes left by earlier tasks).

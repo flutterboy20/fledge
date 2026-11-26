@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Arguments: `$ARGUMENTS` (`--check-only`: detect and show the profile, change nothing).
 
-Templates: `${CLAUDE_SKILL_DIR}/../new-app/templates/`. Read `stacks/README.md` and `stacks/profile.md` there first. Use `fvm` for every Flutter/Dart command.
+Templates: `${CLAUDE_SKILL_DIR}/../new-app/templates/`. Read `stacks/README.md` and `stacks/profile.md` there first. Commands are written with `fvm`: drop it when the app has no `.fvmrc` (and none is pinned in step 2).
 
 **The app's stack stays.** adapt never migrates code, never rewrites existing files to fledge's patterns, and never deletes a file it didn't create. It changes how fledge talks about the code, not the code.
 
@@ -40,12 +40,13 @@ Show one table: area · detected · evidence (`flutter_riverpod: 42 imports`, `l
 - Mid-migration only: which one should **new** code use?
 - Missing pieces fledge's rules rely on, only for those the app lacks: add fledge's debug-log + crash wrapper (`core/debug/`: `appLog`, `reportError`, breadcrumbs) and `AppNetworkImage`? (default: yes; they don't touch the app's stack)
 - Let Claude drive the running app (Marionette binding in debug builds, needed by `verify` and `demo`)? (default: yes)
-- No `.fvmrc`: which Flutter version to pin? (default: the fvm global from `fvm list`, if it satisfies the `flutter:` constraint under `sdks` in `pubspec.lock`; that constraint is a minimum, not the version. Otherwise the newest installed version that does. CI config or the README naming a version beats both)
+- Turn on fledge's hooks for this app? After each edit: format, codegen, analyze, rule check; before a turn ends: analyze + tests for the changed files and a commit-message reminder. (default: yes. No: `"mode": "skills"`; rules and CLAUDE.md are still written, the hooks stay off, and the user can switch later by editing `mode`)
+- No `.fvmrc`, and `fvm --version` works (without fvm, skip this: the app uses plain `flutter`): which Flutter version to pin? (default: the fvm global from `fvm list`, if it satisfies the `flutter:` constraint under `sdks` in `pubspec.lock`; that constraint is a minimum, not the version. Otherwise the newest installed version that does. CI config or the README naming a version beats both)
 
 `--check-only`: stop here.
 
 ## 3. Profile
-Write `.claude/fledge.json` with every key from `stacks/profile.md` (re-run: update the changed keys only, keep `checksOff`). `names.report` / `names.networkImage` are `null` when the app has none and the user declined adding them.
+Write `.claude/fledge.json` with every key from `stacks/profile.md` (re-run: update the changed keys only, keep `checksOff` and `mode`). `mode`: `full`, or `skills` if the user turned the hooks off in step 2. `names.report` / `names.networkImage` are `null` when the app has none and the user declined adding them.
 
 ## 4. Rules (`.claude/rules/`)
 Keep every rule file the app already has that isn't one of fledge's. A file with a fledge name but no `fledge:pack` marker:
@@ -74,13 +75,14 @@ Copied files keep their template paths (`lib/core/debug/`, `lib/core/widgets/`),
 Update `dirs` and `names` in the profile to the new files.
 
 ## 7. Dry run
+`mode: skills`: skip 1 and 2 (no hook runs the checks).
 1. `fvm dart "${CLAUDE_SKILL_DIR}/../../hooks/check.dart" --summary` (counts per check id over `lib/` and `test/`).
 2. A check id with many hits (more than ~15) on code that follows the app's chosen pattern means the check doesn't fit this app: show two sample lines and ask "turn `<id>` off for this app, or keep it (existing code stays as is; only new edits get flagged)?" Turned off → add the id to `checksOff`. Never fix existing code in this skill.
 3. Baseline: `fvm flutter analyze` and `fvm flutter test`. Record the counts (errors, warnings, failing tests); don't fix anything. Existing failures are the app's starting point, not adapt's job.
 
 ## 8. Report
-1. The profile as a short table, and the packs used (or "custom").
+1. The profile as a short table, the packs used (or "custom"), and the mode (hooks on or off).
 2. Files written or changed (`git status --short`), one line each with why.
 3. Dry run: check ids on/off with counts; analyze and test baseline.
 4. **Don't commit.** Suggest `chore: adapt fledge to <state>/<router>/<network>`; commit only if the user asks.
-5. Next: restart Claude Code so the new rules load, then `/fledge:plan-feature <feature>` or `/fledge:ticket <text>`. Later: re-run `/fledge:adapt` after changing a library; `/fledge:doctor` after updating fledge.
+5. Next: restart Claude Code so the new rules and hooks load, then `/fledge:plan-feature <feature>` or `/fledge:ticket <text>`. Later: re-run `/fledge:adapt` after changing a library; `/fledge:doctor` after updating fledge.

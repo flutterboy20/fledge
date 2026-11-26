@@ -10,6 +10,8 @@ Problem: `$ARGUMENTS`
 
 **No fix without a root cause.** A fix that makes the symptom go away without explaining it is a guess. Adapted from obra/superpowers `systematic-debugging`.
 
+**Any app.** Commands are written with `fvm`: drop it when the app has no `.fvmrc`. No `.claude/rules/` (skills-only mode, or an app fledge didn't set up): follow the app's own code instead. Read 2-3 files of the same kind first and match their state handling, error handling, logging and tests.
+
 ## 1. Investigate
 - Read the whole error: message, stack trace, first frame in `lib/`. Note the exact text.
 - Reproduce it reliably:
@@ -35,7 +37,7 @@ Find similar code that works (another feature, another screen, the template in `
 
 ## 4. Fix
 1. Write a test that reproduces the bug and fails (skip only if the user said no tests for this work).
-2. Fix the cause, in one place. If the bug was an unhandled error, the fix includes a real catch at that boundary that logs and reports (`.claude/rules/errors.md`), not just a guard against the symptom.
+2. Fix the cause, in one place. If the bug was an unhandled error, the fix includes a real catch at that boundary that logs and reports (`.claude/rules/errors.md`, or the app's own logging and crash reporting), not just a guard against the symptom.
 3. Remove every temporary `[DEBUG` log and try/catch (`grep -rn "\[DEBUG" lib`). Keep the permanent logs and catches the rules ask for.
 4. Run the test, then the `verify` skill.
 

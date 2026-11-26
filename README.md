@@ -38,6 +38,8 @@ AI agents write Flutter fast but drift: big specs go stale, long sessions lose c
 
 **Existing apps** (`adapt`): fledge fits your stack instead. It detects state management, router, HTTP client, DI, models and folders, writes `.claude/fledge.json`, and builds the rules and edit checks from ready-made packs (state: Cubit/Bloc, Riverpod, Provider, GetX · router: go_router, auto_route, Navigator · network: Dio, http) or, for anything else, from your own code. Nothing is migrated.
 
+**Skills only** (no setup): without `.claude/fledge.json`, fledge's hooks stay off and the skills follow your app's own code, on any stack, with or without FVM. Turn the guardrails on later with `adapt`, or keep them off in an adapted app with `"mode": "skills"`. See [INSTALL.md 3.7](INSTALL.md).
+
 ## Commands
 
 | Command | What it does |
@@ -58,7 +60,7 @@ AI agents write Flutter fast but drift: big specs go stale, long sessions lose c
 
 Claude may run `verify`, `debug` and `figma-frames` on its own; every other skill runs only when you type it.
 Agents: `flutter-reviewer` (read-only review: rules, bugs, security, performance, accessibility, platform) and `test-writer`.
-Hooks: post-edit (fix, format, codegen, analyze, fledge rule check), stop-gate (before a turn ends: analyze + tests for changed files, and a suggested commit message whenever the turn changed files; blocks once, then warns; cached when green) and session start (prints open features and the next task, and suggests `/fledge:adapt` in an app without a stack profile). The rule checks read `.claude/fledge.json`, so they only flag what is wrong for the app's own stack, in its own folders.
+Hooks: post-edit (fix, format, codegen, analyze, fledge rule check), stop-gate (before a turn ends: analyze + tests for changed files, and a suggested commit message whenever the turn changed files; blocks once, then warns; cached when green) and session start (prints open features and the next task, and says when the hooks are off). Post-edit and stop-gate run only in an app whose `.claude/fledge.json` has `"mode": "full"`; anywhere else fledge is in skills-only mode. The rule checks read `.claude/fledge.json`, so they only flag what is wrong for the app's own stack, in its own folders.
 Guards: `new-app` writes `.claude/settings.json` that blocks edits to generated files and asks before `git commit` / `git push` and anything that can wipe uncommitted work (`git reset --hard`, `checkout --`, `restore`, `clean`, `stash drop`, `rm -rf`). The rule check also blocks weakened tests (`skip:`, `@Skip`, `anything` matchers, `// ignore` without a reason).
 Planning: `plan-feature` sends an Explore subagent to write a short **Code map** into the plan (so build sessions don't re-search), and shows the 2-3 riskiest assumptions before you approve. `CLAUDE.md` uses `<important if>` blocks so must-follow lines get attention when they apply.
 MCP: `marionette` (drive the running debug app) and `context7` (current library docs, used only on the triggers in `rules/packages.md`), bundled with the plugin. Figma (your own Figma MCP) through the `figma-frames` skill.
@@ -85,7 +87,7 @@ Git: one branch per feature (`feat/<feature>`). fledge never commits on its own:
 Full step-by-step guide (Windows and macOS, new app or existing app, day-to-day use): **[INSTALL.md](INSTALL.md)**. Short version:
 
 **Once per machine**
-1. Flutter through [FVM](https://fvm.app). MCP servers (official Dart server, Marionette) start plain `dart`, so put the fvm default SDK on `PATH`:
+1. Flutter, ideally through [FVM](https://fvm.app) (apps with a `.fvmrc` run on their pinned version; without FVM fledge uses `flutter` / `dart` from PATH). The hooks and MCP servers (official Dart server, Marionette) start plain `dart`, so `dart` must be on `PATH`. With FVM, put the fvm default SDK there:
    - Windows: `%USERPROFILE%\fvm\default\bin` **and** `%USERPROFILE%\fvm\default\bin\cache\dart-sdk\bin` (the second holds the real `dart.exe`; MCP servers can't start `dart.bat`)
    - macOS/Linux: `~/fvm/default/bin`
 2. Global tools: `fvm dart pub global activate very_good_cli`, `fvm dart pub global activate marionette_mcp` and `fvm dart pub global activate marionette_cli` (screenshots to file, video). For `/fledge:demo`: ffmpeg (`winget install ffmpeg` / `brew install ffmpeg`).

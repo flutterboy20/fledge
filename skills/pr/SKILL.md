@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 Arguments: `$ARGUMENTS` (feature or ticket slug; default: from the branch name `feat/<f>` or `fix/<slug>`). Docs folder: `docs/features/<f>/` or `docs/tickets/<slug>/`.
 
+Commands are written with `fvm`: drop it when the app has no `.fvmrc`.
+
 ## 1. Check
 - `gh auth status` works and the repo has a GitHub remote. If not, say what's missing and stop.
 - `git status --short` is clean. Uncommitted changes? List them and ask: commit them first (suggest a message), or open the PR without them? Never commit without a yes.

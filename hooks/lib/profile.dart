@@ -1,12 +1,20 @@
 // The app's stack profile (.claude/fledge.json), written by new-app or
-// adapt. The rule checks read it so they flag what is wrong for *this* app's
-// stack, in *its* folders. No file, or a file that doesn't parse: fledge's
-// own defaults (Cubit/Bloc, go_router, Dio, get_it), with [note] saying why.
+// adapt. It is also fledge's on-switch: the hooks only run when the file
+// exists, parses and has "mode": "full" ([guarded]). Without it fledge is in
+// skills-only mode. The rule checks read it so they flag what is wrong for
+// *this* app's stack, in *its* folders. No file, or a file that doesn't
+// parse: fledge's own defaults (Cubit/Bloc, go_router, Dio, get_it) for a
+// check run by hand, with [note] saying why.
 import 'dart:convert';
 import 'dart:io';
 
+/// Whether `.claude/fledge.json` was there and could be read.
+enum ProfileFile { missing, unreadable, read }
+
 class Profile {
   const Profile({
+    this.file = ProfileFile.read,
+    this.mode = 'full',
     this.state = 'bloc',
     this.router = 'go_router',
     this.network = 'dio',
@@ -29,7 +37,10 @@ class Profile {
   factory Profile.load(String root) {
     final file = File('$root/.claude/fledge.json');
     if (!file.existsSync()) {
-      return const Profile(note: 'no .claude/fledge.json, using defaults');
+      return const Profile(
+        file: ProfileFile.missing,
+        note: 'no .claude/fledge.json, using defaults',
+      );
     }
     try {
       final json = jsonDecode(file.readAsStringSync());
@@ -38,6 +49,7 @@ class Profile {
     } on Object catch (e) {
       final why = e is FormatException ? e.message : '$e'.split('\n').first;
       return Profile(
+        file: ProfileFile.unreadable,
         note: '.claude/fledge.json unreadable ($why), using defaults',
       );
     }
@@ -48,6 +60,7 @@ class Profile {
     final dirs = _map(json['dirs']);
     final names = _map(json['names']);
     return Profile(
+      mode: _string(json['mode']) ?? d.mode,
       state: _string(json['state']) ?? d.state,
       router: _string(json['router']) ?? d.router,
       network: _string(json['network']) ?? d.network,
@@ -69,6 +82,12 @@ class Profile {
     );
   }
 
+  final ProfileFile file;
+
+  /// `full`: hooks on. `skills`: the user wants fledge's skills without its
+  /// hooks. Anything else is a typo and also keeps the hooks off.
+  final String mode;
+
   final String state;
   final String router;
   final String network;
@@ -87,6 +106,11 @@ class Profile {
 
   /// Why the defaults are in use, or null when the app's file was read.
   final String? note;
+
+  /// Whether the hooks run for this app: the profile was read and asks for
+  /// them. Anything else is skills-only mode, so no hook ever checks an app
+  /// against a stack it doesn't use.
+  bool get guarded => file == ProfileFile.read && mode == 'full';
 
   /// Whether normalized [path] (`/lib/a/b.dart`) is inside one of [dirs].
   /// An entry is a folder name (`cubit`), a path (`lib/core/network`), or a

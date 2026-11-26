@@ -10,6 +10,8 @@ Links: `$ARGUMENTS` (or the figma.com links in the current input).
 
 No Figma MCP tools in this session? Say "Figma tools not connected; working from the link text and screenshots only" and continue without them. Never guess a design from a link alone.
 
+Commands are written with `fvm`: drop it when the app has no `.fvmrc`.
+
 ## 1. Cache first
 For each link take `fileKey` and `node-id` (`1-2` → `1:2`). A link without `node-id`: ask for a link to the frame.
 Look in `docs/design/` for `<slug>.md` whose `Link:` line has the same fileKey and node id. Found → read that `.md` (and the `.png` only if you need to look) and stop. **Don't call Figma for a cached frame** unless the user says the design changed (then refetch and overwrite).
@@ -37,7 +39,7 @@ Image: <slug>.png
 In a plan, the **Design** section links these files instead of repeating them.
 
 ## 4. Use it
-- **Build**: tokens map to theme roles, never hex values in widgets. Missing states follow `.claude/rules/architecture.md` (ErrorView / EmptyView).
+- **Build**: tokens map to theme roles, never hex values in widgets. Missing states follow `.claude/rules/architecture.md` (ErrorView / EmptyView), or the app's own error and empty widgets when it has no rules.
 - **Compare** (verify, ticket, debug): screenshot the built screen to a file (`marionette --uri <ws> take-screenshots -o <path>`), then build a side-by-side with the `demo` skill's pair command: `fvm dart "${CLAUDE_SKILL_DIR}/../demo/scripts/demo.dart" pair docs/design/<slug>.png <built.png> <out.png> --labels "Design,Built"`. Look at the pair once and list visible differences (layout, spacing, color, text). Fix or report them; don't say "matches the design" without having looked.
 
 `docs/design/` is committed with the code so later sessions and reviewers see the same frames.

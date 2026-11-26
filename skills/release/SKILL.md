@@ -9,10 +9,12 @@ disable-model-invocation: true
 
 Bump: `$ARGUMENTS` (default: patch).
 
+Commands are written with `fvm`: drop it when the app has no `.fvmrc`.
+
 1. **Preflight**: clean git tree, on the main branch, `verify` skill passes. If `/fledge:store-ready` has never passed for this app, say so and suggest it first.
 2. **Version**: in `pubspec.yaml`, bump `x.y.z` by the requested part and always increment the build number (`+N`). Show old → new.
 3. **Changelog**: from conventional commits since the last `v*` tag (`git log <tag>..HEAD --oneline`), prepend a section to `CHANGELOG.md`: Features, Fixes, Other. Plain user-facing wording. Also draft a short "What's new" text (max 500 characters) for the store listing.
-4. **Build** (obfuscated): `fvm flutter build appbundle --release --flavor production -t lib/main_production.dart --dart-define-from-file=env/production.json --obfuscate --split-debug-info=build/symbols/vX.Y.Z`. Report the `.aab` path and size. iOS: `fvm flutter build ipa` with the same flags, only on macOS. Check `USE_MOCK_API` is not set for production.
+4. **Build** (obfuscated; the command is for fledge apps, so without flavors drop `--flavor` and `-t`, and without `env/production.json` drop `--dart-define-from-file`): `fvm flutter build appbundle --release --flavor production -t lib/main_production.dart --dart-define-from-file=env/production.json --obfuscate --split-debug-info=build/symbols/vX.Y.Z`. Report the `.aab` path and size. iOS: `fvm flutter build ipa` with the same flags, only on macOS. Fledge apps: check `USE_MOCK_API` is not set for production.
 5. **Symbols**: obfuscated stack traces are unreadable without them. Upload `build/symbols/vX.Y.Z` to the crash tool named in CLAUDE.md "Project notes" (ask first; it needs the user's login):
    - Crashlytics: `firebase crashlytics:symbols:upload --app=<firebase-app-id> build/symbols/vX.Y.Z`
    - Sentry: `fvm dart run sentry_dart_plugin` (reads `sentry:` config in `pubspec.yaml`)

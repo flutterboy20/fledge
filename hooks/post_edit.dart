@@ -2,10 +2,13 @@
 // format it, regenerate freezed/json code when needed, analyze it, and run
 // the fledge rule checks (lib/checks.dart).
 // Problems go to stderr with exit code 2, which Claude sees and fixes.
+// Skills-only mode (no readable .claude/fledge.json with "mode": "full"):
+// does nothing.
 import 'dart:convert';
 import 'dart:io';
 
 import 'lib/checks.dart';
+import 'lib/toolchain.dart';
 
 Future<void> main() async {
   final Object? input;
@@ -25,26 +28,27 @@ Future<void> main() async {
   }
 
   final root = _packageRoot(File(path).parent);
+  final profile = _profile(root);
+  if (!profile.guarded) exit(0);
   if (root == null) {
-    _checkRules(path, null); // No package: rule checks only.
+    _checkRules(path, null, profile); // No package: rule checks only.
     exit(0);
   }
 
-  final dart = Platform.resolvedExecutable;
   // Auto-fix what the linter can fix itself, then format.
-  await Process.run(dart, ['fix', '--apply', path], workingDirectory: root);
-  await Process.run(dart, ['format', path], workingDirectory: root);
+  await runDart(root, ['fix', '--apply', path]);
+  await runDart(root, ['format', path]);
 
   final source = File(path).readAsStringSync();
   final needsCodegen = RegExp(r'''part\s+['"][^'"]+\.(freezed|g)\.dart['"]''')
       .hasMatch(source);
   if (needsCodegen) {
-    final gen = await Process.run(dart, [
+    final gen = await runDart(root, [
       'run',
       'build_runner',
       'build',
       '--delete-conflicting-outputs',
-    ], workingDirectory: root);
+    ]);
     if (gen.exitCode != 0) {
       stderr.writeln('build_runner failed after editing $path:');
       stderr.writeln(_tail('${gen.stdout}\n${gen.stderr}'));
@@ -52,22 +56,18 @@ Future<void> main() async {
     }
   }
 
-  final analyze = await Process.run(dart, [
-    'analyze',
-    '--fatal-infos',
-    path,
-  ], workingDirectory: root);
+  final analyze = await runDart(root, ['analyze', '--fatal-infos', path]);
   if (analyze.exitCode != 0) {
     stderr.writeln('dart analyze found issues in $path (fix them now):');
     stderr.writeln(_tail('${analyze.stdout}'));
     exit(2);
   }
-  _checkRules(path, root);
+  _checkRules(path, root, profile);
   exit(0);
 }
 
 /// Exits with code 2 when the file breaks a fledge rule.
-void _checkRules(String path, String? root) {
+void _checkRules(String path, String? root, Profile profile) {
   // Rules match on the path inside the package (lib/..., test/...).
   final abs = File(path).absolute.path;
   final rel = root != null && abs.startsWith(root)
@@ -76,7 +76,7 @@ void _checkRules(String path, String? root) {
   final findings = checkSource(
     rel,
     File(path).readAsStringSync(),
-    profile: _profile(root),
+    profile: profile,
   );
   if (findings.isEmpty) return;
   stderr
@@ -89,14 +89,14 @@ void _checkRules(String path, String? root) {
 }
 
 /// The app's stack profile: next to its pubspec.yaml, else in the project
-/// Claude Code was started in, else fledge's defaults.
+/// Claude Code was started in. Neither: skills-only mode.
 Profile _profile(String? root) {
   final project = Platform.environment['CLAUDE_PROJECT_DIR'];
   for (final dir in [root, project]) {
     if (dir == null) continue;
     if (File('$dir/.claude/fledge.json').existsSync()) return Profile.load(dir);
   }
-  return const Profile();
+  return const Profile(file: ProfileFile.missing);
 }
 
 /// Nearest folder above [dir] that has a pubspec.yaml.

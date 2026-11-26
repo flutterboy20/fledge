@@ -1,27 +1,23 @@
 // fledge SessionStart hook: prints a one-line status per open feature,
 // read from docs/features/*/*_tracker.md, so every fresh session knows
-// where work stands, and suggests /fledge:adapt in a Flutter app that has no
-// stack profile yet. Prints nothing when there is nothing to say.
+// where work stands, and says when fledge's hooks are off in a Flutter app
+// (skills-only mode: no stack profile, an unreadable one, or an unknown
+// mode). Prints nothing when there is nothing to say.
 import 'dart:io';
 
+import 'lib/profile.dart';
 import 'lib/worktree.dart';
 
 Future<void> main() async {
   final root =
       Platform.environment['CLAUDE_PROJECT_DIR'] ?? Directory.current.path;
+  final profile = Profile.load(root);
   // Baseline for the stop-gate: changes already here aren't this turn's.
-  await rememberWorktree(root);
+  if (profile.guarded) await rememberWorktree(root);
 
-  // A Flutter app fledge hasn't been fitted to yet (installed into an
-  // existing app, or set up before stack profiles existed).
-  if (File('$root/pubspec.yaml').existsSync() &&
-      !File('$root/.claude/fledge.json').existsSync()) {
-    stdout.writeln(
-      'fledge · not set up for this app yet: no .claude/fledge.json. Until '
-      'then the rules and checks assume Cubit/Bloc, go_router and Dio. '
-      'Tell the user once: run /fledge:adapt to fit fledge to this app\'s '
-      'stack.',
-    );
+  if (File('$root/pubspec.yaml').existsSync()) {
+    final status = _status(root, profile);
+    if (status != null) stdout.writeln(status);
   }
 
   final features = Directory('$root/docs/features');
@@ -58,6 +54,35 @@ Future<void> main() async {
       'fledge · open features (continue with /fledge:next-task <feature>):',
     )
     ..writeln(lines.join('\n'));
+}
+
+/// Why the hooks are off, when the user should know. Null when they are on,
+/// or off because the user chose `"mode": "skills"`.
+String? _status(String root, Profile profile) {
+  switch (profile.file) {
+    case ProfileFile.missing:
+      // Rules from an older new-app (before 0.5 there was no profile).
+      if (File('$root/.claude/rules/principles.md').existsSync()) {
+        return "fledge · this app has fledge rules but no .claude/fledge.json "
+            "(set up before fledge 0.5), so fledge's hooks are off: no "
+            'auto-format, rule checks or stop-gate. Tell the user once: run '
+            '/fledge:adapt to turn them back on.';
+      }
+      return "fledge · skills-only mode: no .claude/fledge.json, so fledge's "
+          'hooks are off (no auto-format, rule checks or stop-gate) and the '
+          "skills follow the app's own code. Tell the user once: for the "
+          "guardrails, run /fledge:adapt, which fits them to this app's stack.";
+    case ProfileFile.unreadable:
+      final why = (profile.note ?? '.claude/fledge.json unreadable')
+          .replaceFirst(', using defaults', '');
+      return "fledge · $why, so fledge's hooks are off until it is fixed. "
+          'Tell the user once.';
+    case ProfileFile.read:
+      if (profile.mode == 'full' || profile.mode == 'skills') return null;
+      return 'fledge · unknown "mode": "${profile.mode}" in '
+          ".claude/fledge.json (use \"full\" or \"skills\"), so fledge's hooks "
+          'are off. Tell the user once.';
+  }
 }
 
 typedef _Row = ({String id, String title, String status});

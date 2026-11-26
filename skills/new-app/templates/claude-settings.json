@@ -2,9 +2,7 @@
   "permissions": {
     "deny": [
       "Edit(**/*.g.dart)",
-      "Edit(**/*.freezed.dart)",
-      "Write(**/*.g.dart)",
-      "Write(**/*.freezed.dart)"
+      "Edit(**/*.freezed.dart)"
     ],
     "ask": [
       "Bash(git commit:*)",

@@ -1,5 +1,5 @@
 {
-  "description": "fledge: format, codegen, analyze and rule-check each edited Dart file; run analyze + changed tests before a turn ends; show open feature tasks at session start",
+  "description": "fledge: format, codegen, analyze and rule-check each edited Dart file; run analyze + changed tests before a turn ends; show open feature tasks at session start. Edit and stop hooks run only when the app has a .claude/fledge.json in mode full; otherwise skills-only mode",
   "hooks": {
     "PostToolUse": [
       {
@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "fvm dart \"${CLAUDE_PLUGIN_ROOT}/hooks/post_edit.dart\"",
+            "command": "dart \"${CLAUDE_PLUGIN_ROOT}/hooks/post_edit.dart\"",
             "timeout": 180
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "fvm dart \"${CLAUDE_PLUGIN_ROOT}/hooks/stop_gate.dart\"",
+            "command": "dart \"${CLAUDE_PLUGIN_ROOT}/hooks/stop_gate.dart\"",
             "timeout": 300
           }
         ]
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "fvm dart \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.dart\"",
+            "command": "dart \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.dart\"",
             "timeout": 30
           }
         ]

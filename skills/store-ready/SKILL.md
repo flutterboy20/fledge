@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 Target: `$ARGUMENTS` (default: android; iOS needs macOS or a cloud Mac).
 
+Commands are written with `fvm`: drop it when the app has no `.fvmrc`. Checklist items marked *(fledge)* name fledge's own pieces: in an app without them, check the same intent with the app's own code, or mark the item n/a.
+
 1. Go through `${CLAUDE_SKILL_DIR}/checklist.md`. For each item, check the real files and commands; never mark an item from memory.
 2. Report one table: item · ✓ / ✗ / needs you · one-line evidence or fix.
 3. Offer fixes grouped by type and apply only what the user approves:

@@ -1,6 +1,6 @@
 # Installing and using fledge
 
-This guide covers three things: setting up a machine (Windows or macOS), starting a **new** Flutter app with fledge, and adding fledge to an **existing** Flutter app. The last part is a day-to-day cheat sheet.
+This guide covers three things: setting up a machine (Windows or macOS), starting a **new** Flutter app with fledge, and adding fledge to an **existing** Flutter app, with or without its guardrails (3.7: skills only). The last part is a day-to-day cheat sheet.
 
 fledge is a Claude Code plugin. It installs **per project** (`--scope project`), so it only loads inside the Flutter repos where you install it.
 
@@ -14,8 +14,8 @@ fledge is a Claude Code plugin. It installs **per project** (`--scope project`),
 |---|---|---|
 | Claude Code CLI | runs fledge | `claude --version` |
 | Git + GitHub CLI (`gh`) | branches, PRs (`/fledge:pr`), access to the private repo | `gh auth status` |
-| FVM (Flutter Version Management) | every fledge command and hook runs `fvm flutter` / `fvm dart` | `fvm --version` |
-| A Flutter SDK installed through FVM, set as global default | the hooks and MCP servers need a default SDK | `fvm flutter --version` |
+| A Flutter SDK, with `dart` on PATH | the hooks and MCP servers start plain `dart` | `dart --version` |
+| FVM (Flutter Version Management), recommended | apps with a `.fvmrc` run every fledge command and hook on their pinned version; `/fledge:new-app` pins one. Without FVM, fledge uses `flutter` / `dart` from PATH | `fvm --version` |
 | Very Good CLI | app scaffold for `/fledge:new-app` | `very_good --version` |
 | Marionette MCP + CLI | lets Claude drive the running app (verify, demo) | `marionette --version` |
 | ffmpeg | `/fledge:demo` builds GIFs, grids and videos | `ffmpeg -version` |
@@ -155,11 +155,11 @@ adapt detects your state management, router, HTTP client, DI, models and folders
 
 fledge's conventions carry over in your stack's terms: read state by wrapping the smallest widget (`BlocSelector`, `ref.watch(...select)`, `Selector`, `Obx`), nothing fails silently, no navigation inside state holders, tests you choose per feature. Edit checks that don't fit your stack are off (Provider's `context.watch` is fine in a Provider app), and adapt asks before turning off a check that would flag lots of your existing code.
 
-Until you run adapt, a session in the app starts with a one-line reminder, and the rules assume fledge's defaults (Cubit/Bloc, go_router, Dio).
+Until you run adapt, fledge is in skills-only mode (3.7): its hooks are off, and a session in the app starts with a one-line reminder.
 
 ### 3.2 Pin Flutter with FVM
 
-Every fledge command and hook runs through FVM. In the app's root folder:
+Optional, recommended. With a `.fvmrc`, every fledge command and hook uses the pinned version; without one, fledge uses `flutter` / `dart` from PATH. In the app's root folder:
 
 ```bash
 fvm use <the Flutter version the app builds with>   # creates .fvmrc
@@ -187,7 +187,7 @@ Inside Claude Code:
 ```
 
 1. It shows a table: what it detected, the evidence, and which rules it will use. Correct any row in one reply. If your app is mid-migration (say Provider → Riverpod), it asks which one new code should use.
-2. It asks whether to add the small pieces fledge's rules rely on that your app lacks: a debug-only log function and one crash-report wrapper (`appLog`, `reportError`), a safe network image widget, and the Marionette binding (3.5). They don't touch your state, routing or networking.
+2. It asks whether to add the small pieces fledge's rules rely on that your app lacks: a debug-only log function and one crash-report wrapper (`appLog`, `reportError`), a safe network image widget, and the Marionette binding (3.5). They don't touch your state, routing or networking. It also asks whether to turn on fledge's hooks (default: yes; no writes `"mode": "skills"`, see 3.7).
 3. It writes `.claude/fledge.json`, `.claude/rules/` (your own rule files are kept), `CLAUDE.md` (an existing one is kept; fledge's blocks are added under it), `.claude/settings.json` permissions and `.gitignore` lines.
 4. Dry run: it runs the edit checks over your whole app and shows counts per check, then records your analyze and test results as the starting point. It fixes nothing in your existing code.
 
@@ -233,6 +233,17 @@ docs/features/**/shots/*.tmp
 ```
 
 Run `/fledge:verify` once to confirm everything is green, review the diff, and commit it yourself. From here, use the app exactly like a new fledge app (section 4).
+
+### 3.7 Skills only (no hooks, no rules)
+
+Want fledge's skills without its guardrails, on any stack? Install the plugins (3.3) and skip adapt. Without `.claude/fledge.json`, fledge is in **skills-only mode**:
+
+- The edit and stop hooks do nothing: no auto-format, rule checks, test gate or commit-message reminder.
+- The skills follow your app's own code (they read neighbouring files where there are no `.claude/rules/`): `debug`, `verify`, `figma-frames`, `ticket`, `plan-feature`, `next-task`, `debrief`, `store-ready`, `release`, `demo`, `pr`, and the `flutter-reviewer` and `test-writer` agents.
+- FVM is optional. `verify` and `demo` need the Marionette binding (3.5) for the in-app part; they say so when it's missing and offer to add it.
+- Each session starts with a one-line reminder that the hooks are off.
+
+Turn the guardrails on any time with `/fledge:adapt`. Adapted already but want the hooks off? Set `"mode": "skills"` in `.claude/fledge.json`; `"full"` turns them back on.
 
 ---
 
@@ -298,13 +309,14 @@ claude plugin update fledge@fledge      # run inside each app
 
 Restart Claude Code, then run `/fledge:doctor` in each app to pull in rule and template changes.
 
-Coming from fledge 0.4 or older: run `/fledge:adapt` once first. Those apps have no stack profile yet; adapt detects the Cubit/Dio stack, writes the profile and moves the rules to the new layout (`state.md`, `routing.md`, `network.md`), keeping your own lines.
+Coming from fledge 0.4 or older: run `/fledge:adapt` once first (from 0.6 the hooks stay off in those apps until you do). Those apps have no stack profile yet; adapt detects the Cubit/Dio stack, writes the profile and moves the rules to the new layout (`state.md`, `routing.md`, `network.md`), keeping your own lines.
 
 ## 6. Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| `fvm: command not found` inside hooks | FVM not on PATH for the shell Claude Code uses; open a new terminal after editing PATH |
+| `dart: command not found` inside hooks | `dart` not on PATH for the shell Claude Code uses (Flutter's `bin` folder; with FVM `%USERPROFILE%\fvm\default\bin` / `~/fvm/default/bin`); open a new terminal after editing PATH |
+| No format or checks after edits | Skills-only mode: no `.claude/fledge.json`, or its `"mode"` isn't `"full"`. Run `/fledge:adapt`, or set `"mode": "full"` |
 | Marionette or Dart MCP server fails to start (Windows) | `%USERPROFILE%\fvm\default\bin\cache\dart-sdk\bin` missing from PATH |
 | `marionette: command not found` | Pub global bin folder missing from PATH (Windows `%LOCALAPPDATA%\Pub\Cache\bin`, macOS `~/.pub-cache/bin`) |
 | `marketplace add` asks for credentials or 404s | `gh auth login` with an account that can see `flutterboy20/fledge`, then `gh auth setup-git`; or use the SSH URL |

@@ -1,8 +1,10 @@
 // fledge check: runs the rule checks over a whole project (lib/ and test/),
 // or over the files given, for the app's stack profile (.claude/fledge.json).
-// Used by doctor, adapt, the reviewer, and by hand. Run it in the app root:
-//   fvm dart <fledge>/hooks/check.dart [--strict] [--summary] [files...]
-//   fvm dart <fledge>/hooks/check.dart --list
+// Used by doctor, adapt, the reviewer, and by hand. Run it in the app root
+// (`fvm dart` when the app has a .fvmrc, else `dart`):
+//   dart <fledge>/hooks/check.dart [--strict] [--summary] [files...]
+//   dart <fledge>/hooks/check.dart --list
+// Unlike the hooks, it also runs without a profile (fledge's defaults).
 // --summary: counts per check id instead of every finding.
 // --list: every check id, whether it is on for this app, and what it flags.
 // Exit 0 when clean, 1 with findings.

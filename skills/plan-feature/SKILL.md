@@ -11,6 +11,8 @@ Plan the feature: `$ARGUMENTS`
 
 The output is three short files, not a spec. Each later session reads only these files plus the code, so they must stand on their own.
 
+**Any app.** Commands are written with `fvm`: drop it when the app has no `.fvmrc`. No `.claude/rules/` (skills-only mode, or an app fledge didn't set up): follow the app's own code instead. Read 2-3 files of the same kind first and match their state handling, error handling, logging and tests.
+
 ## 1. Collect input
 The user can give any of these, in the arguments or in the next message (text, pasted ticket, screenshots, links):
 - **Ticket**: the requirement as written (Jira/Linear/GitHub text, acceptance criteria).

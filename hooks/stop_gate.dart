@@ -11,9 +11,14 @@
 //
 // Never loops: when Claude is already continuing because of this hook
 // (`stop_hook_active`), it only reports.
+//
+// Skills-only mode (no readable .claude/fledge.json with "mode": "full"):
+// does nothing.
 import 'dart:convert';
 import 'dart:io';
 
+import 'lib/profile.dart';
+import 'lib/toolchain.dart';
 import 'lib/worktree.dart';
 
 Future<void> main() async {
@@ -27,6 +32,7 @@ Future<void> main() async {
   final retried = input['stop_hook_active'] == true;
   final root =
       Platform.environment['CLAUDE_PROJECT_DIR'] ?? Directory.current.path;
+  if (!Profile.load(root).guarded) exit(0);
 
   final files = await changedFiles(root);
   if (files == null) exit(0); // Not a git repo.
@@ -142,27 +148,19 @@ Future<String?> _greenCheck(String root, List<String> files) async {
   if (cache.existsSync() && cache.readAsStringSync() == signature) return null;
 
   final problems = <String>[];
-  final analyze = await Process.run(
-    'fvm',
-    ['dart', 'analyze', '--fatal-infos'],
-    workingDirectory: root,
-    runInShell: true,
-    stdoutEncoding: utf8,
-  );
+  final analyze = await runDart(root, ['analyze', '--fatal-infos']);
   if (analyze.exitCode != 0) {
     problems.add('analyze:\n${_tail('${analyze.stdout}')}');
   }
 
   final tests = _testsFor(root, changed);
   if (tests.isNotEmpty) {
-    final test = await Process.run(
-      'fvm',
-      ['flutter', 'test', '--reporter', 'failures-only', ...tests],
-      workingDirectory: root,
-      runInShell: true,
-      stdoutEncoding: utf8,
-      stderrEncoding: utf8,
-    );
+    final test = await runFlutter(root, [
+      'test',
+      '--reporter',
+      'failures-only',
+      ...tests,
+    ]);
     if (test.exitCode != 0) {
       problems.add(
         'tests (${tests.join(', ')}):\n'

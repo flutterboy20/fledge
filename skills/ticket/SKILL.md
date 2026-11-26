@@ -11,6 +11,8 @@ Ticket: `$ARGUMENTS`
 
 If the ticket text is empty, ask the user to paste it (text, screenshot, or both).
 
+**Any app.** Commands are written with `fvm`: drop it when the app has no `.fvmrc`. No `.claude/rules/` (skills-only mode, or an app fledge didn't set up): follow the app's own code instead. Read 2-3 files of the same kind first and match their state handling, error handling, logging and tests.
+
 ## 1. Understand
 - Classify it: **bug**, **design**, or **enhancement**.
 - Find the code involved. Read `CLAUDE.md` and the matching `.claude/rules/`.
