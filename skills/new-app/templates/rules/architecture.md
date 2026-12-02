@@ -33,7 +33,10 @@ lib/features/<feature>/
 <!-- /fledge:app -->
 
 ## Boundaries
-- Repositories are concrete classes. No abstract interface unless there are two real implementations (mocktail mocks concrete classes).
+- Repositories are concrete classes, passed to state holders through the constructor. Add an abstract repository only when a second real implementation exists or the task adds one (offline cache, local-first storage, a second backend, a platform-specific source). Tests and "maybe later" don't count: mocktail mocks concrete classes.
+- When that happens: `abstract interface class XRepository` in the feature's `domain/` folder, with the same `Result<T>` methods; the implementations stay in `data/` (`RemoteXRepository implements XRepository`, `CachedXRepository`); DI registers the abstract type (`registerLazySingleton<XRepository>(...)`) and picks the implementation; state holders depend on `XRepository`. No other change to state holders or their tests.
+- Core never imports a feature. When core needs something only a feature can provide (refreshing tokens, what to do when a session expires), core declares a small function type or callback and the feature plugs it in (example: fledge's `AuthInterceptor.refresher`).
+- Feature-specific behavior goes at a seam (a new interceptor, a widget parameter, a wrapper in the feature), never as a feature-specific branch in the shared/core folder.
 - A feature never imports another feature's data or state code. Shared code moves to the shared/core folder.
 - Generated files (`*.freezed.dart`, `*.g.dart`, `*.gr.dart`, `*.config.dart`) are never edited by hand. Run `fvm dart run build_runner build -d`.
 
