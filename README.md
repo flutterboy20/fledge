@@ -46,7 +46,7 @@ AI agents write Flutter fast but drift: big specs go stale, long sessions lose c
 |---|---|
 | `/fledge:new-app <name>` | Very Good CLI base, packages, core code (Dio, Result, DI, router, env), project rules, per-project plugins, crash tool setup |
 | `/fledge:adapt [--check-only]` | Existing app: detects its stack and folders, confirms with you, writes `.claude/fledge.json`, and fits the rules, `CLAUDE.md` and edit checks to it; dry-runs the checks over your code. Re-run after a library change |
-| `/fledge:plan-feature <feature>` | Takes the ticket, your developer context and test cases; short interview including which test types to write (unit, widget, golden, integration, none); then writes `<f>_plan.md`, `<f>_tasks.md`, `<f>_tracker.md` |
+| `/fledge:plan-feature <feature>` | Takes the ticket, your developer context and test cases; interview in Quick (~8 questions) or Deep (`--deep`: every edge case plus UX, performance, security, observability suggestions) mode, ending with which test types to write (unit, widget, golden, integration, none); then writes `<f>_plan.md`, `<f>_tasks.md`, `<f>_tracker.md` |
 | `/fledge:next-task [feature] [n]` | Picks the next task whose dependencies are done, builds it test-first, verifies, writes the handoff note, leaves the diff uncommitted for your review |
 | `/fledge:ticket <rough text>` | Bug, design tweak or enhancement without the tracker; offers `plan-feature` if it turns out big |
 | `/fledge:debrief <feature>` | One-page HTML debrief: task flow, decisions, architecture and sequence diagrams, screenshots ([example](examples/auth_debrief.html)) |

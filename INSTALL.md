@@ -253,7 +253,7 @@ Turn the guardrails on any time with `/fledge:adapt`. Adapted already but want t
 
 | Step | Command | Session |
 |---|---|---|
-| Plan | `/fledge:plan-feature <feature>` | one session. Paste the ticket, your context, test cases, Figma links. Answer the questions (each has a recommended answer; "ok" accepts it). Pick the test types. Approve the task list. |
+| Plan | `/fledge:plan-feature <feature>` | one session. Paste the ticket, your context, test cases, Figma links. Pick Quick or Deep (or pass `--deep`), then answer the questions (each has a recommended answer; "ok" accepts it). Pick the test types. Approve the task list. |
 | Build | `/fledge:next-task <feature>` | **a fresh session per task** (`/clear` or a new `claude`). It builds one task test-first, verifies, writes a handoff note and leaves the diff uncommitted. |
 | Review | your IDE | read the diff in the order of the review guide it prints, then commit (or tell Claude to, with the suggested message). Repeat Build. |
 | Show it | `/fledge:demo <feature> [--video]` | replays the flow in the running app; builds storyboard GIF, grid, pairs, video and `steps.md`. |

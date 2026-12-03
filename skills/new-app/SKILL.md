@@ -29,6 +29,10 @@ Run and fix what's missing before anything else:
 1. Run Very Good CLI through pub (works in every shell, including Git Bash on Windows where `very_good.bat` can't be called by name): `fvm dart pub global run very_good_cli:very_good create flutter_app <app_name> --description "<desc>" --org-name <org> --platforms <platforms>`. If a flag is rejected, check `... create flutter_app --help`.
 2. `cd <app_name>` and `fvm use <version> --force` (writes `.fvmrc`).
 3. Delete the counter sample: `lib/counter/` and `test/counter/`.
+4. Android build files (skip when `android` isn't a platform). Very Good CLI's template lags Flutter's: its Android files can be a major AGP version behind and still apply the Kotlin Gradle Plugin, which AGP 9 dropped (Flutter's migrator only switches built-in Kotlin off and warns). Match the pinned Flutter's own template:
+   - Versions: get `flutterRoot` from `fvm flutter --version --machine`, then read `templateAndroidGradlePluginVersion`, `templateKotlinGradlePluginVersion` and `templateDefaultGradleVersion` from `<flutterRoot>/packages/flutter_tools/lib/src/android/gradle_utils.dart`. Use them for `com.android.application` and `org.jetbrains.kotlin.android` in `android/settings.gradle.kts` (keep both lines; plugins still need KGP on the classpath) and for `gradle-<version>-all.zip` in `android/gradle/wrapper/gradle-wrapper.properties`. Never lower a version the template already has.
+   - AGP 9 or newer: migrate to built-in Kotlin (https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers). In `android/app/build.gradle.kts`: remove `id("kotlin-android")` (or `org.jetbrains.kotlin.android`) from `plugins`; move `kotlinOptions { jvmTarget = ... }` out of `android { }` into a top-level `kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_<n> } }` after it, `<n>` matching `compileOptions`; remove the `org.jetbrains.kotlin:kotlin-stdlib` dependency (built-in Kotlin adds it, and a pinned version can clash with the compiler); replace `getDefaultProguardFile("proguard-android.txt")` with `"proguard-android-optimize.txt"` (AGP 9 removed the former). In `android/gradle.properties` set `android.builtInKotlin=true` and `android.newDsl=false` (Flutter plugins still use the old DSL).
+   - Step 6 builds an APK to prove it.
 
 ## 3. Packages
 ```
@@ -66,8 +70,9 @@ fvm flutter pub add dev:build_runner dev:freezed dev:json_serializable dev:bloc_
 fvm dart run build_runner build -d
 fvm flutter analyze
 fvm flutter test
+fvm flutter build apk --debug --flavor development -t lib/main_development.dart --dart-define-from-file=env/development.json
 ```
-All three must pass. Fix the cause, never silence lints.
+All must pass (skip the APK build when `android` isn't a platform). Fix the cause, never silence lints. Windows, `Unable to delete directory '...\build\app\kotlin\...'`: a stale daemon holds the files; run `./gradlew --stop` in `android/` and build again.
 
 ## 7. Crash reporting (ask first)
 Uncaught errors, `AppBlocObserver.onError`, `safeRun` and unexpected `guard()` failures already go through `reportError()` in `lib/core/debug/error_reporter.dart`. Only its `_send` body (marked `CRASH_TOOL`) talks to the SDK. `_send` already receives the context keys (`flavor`, `route`) and the breadcrumbs: pass them on as the comment in `_send` shows.

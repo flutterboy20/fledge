@@ -25,6 +25,7 @@ Commands are written with `fvm`: drop it when the app has no `.fvmrc`. No `.clau
 | Stack profile | `.claude/fledge.json` exists, `mode` is `full` (hooks on) or `skills` (hooks off, say so); `fvm dart "${CLAUDE_SKILL_DIR}/../../hooks/check.dart" --list` prints no "using defaults" line; the profile still matches `pubspec.yaml` (no state/router/network package it names was removed, none added) | `/fledge:adapt` (re-run after a library change) |
 | Rule checks (mode `full`) | `fvm dart "${CLAUDE_SKILL_DIR}/../../hooks/check.dart" --strict` | fix, or `// fledge:allow <reason>`, or the id in `checksOff` |
 | Analyze, tests | `fvm flutter analyze`, `fvm flutter test` | `debug` skill |
+| Android build (`android/` exists) | AGP in `android/settings.gradle.kts` is not below the pinned Flutter's `templateAndroidGradlePluginVersion` (see `new-app` step 2.4); with AGP 9+, `android/app/build.gradle.kts` doesn't apply `kotlin-android` and `android/gradle.properties` has `android.builtInKotlin=true` | `new-app` step 2.4 |
 | Crash tool | CLAUDE.md "Project notes" has `Crash tool:`; `_send` in `lib/core/debug/error_reporter.dart` calls an SDK | `new-app` step 7 |
 
 ## 2. Drift from the templates

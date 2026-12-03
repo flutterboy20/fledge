@@ -40,3 +40,7 @@ Types: {{unit, widget}} <!-- only what the user chose: unit · widget · golden 
 
 ## Risks / open questions
 - {{...}}
+
+## Later
+<!-- Deep mode only: suggestions the user didn't pick, one line each. Delete in Quick mode. -->
+- {{Idea}}: {{what it would change}}

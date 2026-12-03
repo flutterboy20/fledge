@@ -1,7 +1,7 @@
 ---
 name: plan-feature
-description: Plan a new feature from ticket info, developer context and test cases, with a short round of questions (including which test types to write), then split it into session-sized tasks. Writes three small files to docs/features/<feature>/ (plan, tasks, tracker). No code.
-argument-hint: "<feature> [ticket text, context, test cases]"
+description: Plan a new feature from ticket info, developer context and test cases, with a round of questions (Quick, or Deep with every edge case plus UX, performance, security and observability suggestions; always ending with which test types to write), then split it into session-sized tasks. Writes three small files to docs/features/<feature>/ (plan, tasks, tracker). No code.
+argument-hint: "<feature> [--deep] [ticket text, context, test cases]"
 disable-model-invocation: true
 ---
 
@@ -33,12 +33,19 @@ If only a feature name was given, ask once: "Paste the ticket, any developer con
 - **Figma links** (only the linked frames): follow the `figma-frames` skill. It caches each frame in `docs/design/<slug>.md` + `.png`. The plan's **Design** section lists those files per screen, so build sessions read them instead of calling Figma again.
 - **API not ready?** Plan the first task against mock fixtures (`MockApiInterceptor` in fledge's Dio setup, a fake repository otherwise; `.claude/rules/network.md`), with a later task to switch to the real endpoint.
 
-## 3. Grill (short)
+## 3. Grill
+**Mode.** `--deep` in the arguments → Deep (it is a flag, not part of the feature name). Otherwise the first question is the mode, with your pick from the ticket: **Quick** for small or clear tickets, **Deep** for new flows, money, auth or user data, or vague tickets. For example: "Mode: Quick (small, clear ticket). Reply ok, or deep."
+- **Quick**: the rules below, about 8 questions.
+- **Deep**: the rules below for the core questions (API, scope, data, forks), then follow `${CLAUDE_SKILL_DIR}/deep.md` (edge cases asked one by one, then suggestion pick lists). Read that file only in Deep mode.
+
 Ask questions **one at a time** until every decision that changes the code is made. Rules:
 - Each question comes with your recommended answer, so the user can reply "ok".
-- Ask only what the ticket, context and code don't already answer: scope, behavior, edge cases, API shape, what's out of scope.
-- Stop at about 8 questions. The user can say "go with your picks" at any time.
-- Don't ask about things the project rules already decide (state management, folders, packages).
+- Ask only what the ticket, context and code don't already answer. Don't ask about things the project rules already decide (state management, folders, packages).
+- **Costliest first**: order by what breaks if the answer is wrong (API shape, scope, data model before UI details). Stop when the rest are cheap to change later; in Quick, about 8 questions is the usual limit. The user can say "go with your picks" at any time (in Deep this takes every remaining recommendation too).
+- **Edge cases** (Quick; Deep asks them via `deep.md`): silently check loading/empty/error states, offline or slow network, pagination, auth expiry mid-flow, back navigation or app killed mid-flow, denied permissions, input validation, long text/localization/accessibility. Ask only about the ones that apply and aren't answered.
+- **Real forks**: when two approaches are both valid, give 2 options with a one-line tradeoff each, then your pick.
+- **Follow the answers**: an answer that opens new decisions gets follow-up questions.
+- **"Don't know"**: don't block. Record it as an assumption (plan against mocks if it's API-related) and list it in step 7's checks.
 
 Interview style adapted from Matt Pocock's `grill-me` skill.
 
@@ -53,17 +60,18 @@ Recommend based on the feature (usually unit + widget; golden only for screens t
 Write only what was chosen. Never add test types or scenarios the user didn't pick.
 
 ## 5. Split into tasks
-- 3 to 8 tasks. Each one fits in one session and ends with something testable.
+- 3 to 8 tasks (Deep: up to 10). Each one fits in one session and ends with something testable.
+- Deep: picked suggestions become their own tasks after the core tasks, never mixed into them.
 - Prefer vertical slices: the first task should be the thinnest path that works end to end where possible (for example: repository + state holder + bare screen for the happy path), then add edges.
 - Each task lists **Done when** (checks a session can run), **Tests** (only the chosen types and the scenarios that belong to this task, or "none"), **Depends on** (task numbers or none), **Touches** (folders).
 
 ## 6. Write the files
 Create `docs/features/<feature>/` with, based on `${CLAUDE_SKILL_DIR}/templates/`:
-- `<feature>_plan.md`: goal, source (ticket link/id), scope in/out, decisions with one-line reasons, code map, API table, design (if any), test plan, risks.
+- `<feature>_plan.md`: goal, source (ticket link/id), scope in/out, decisions with one-line reasons, code map, API table, design (if any), test plan, risks, later (Deep only: suggestions not picked).
 - `<feature>_tasks.md`: the numbered tasks.
 - `<feature>_tracker.md`: one table row per task, all `todo`.
 
-Keep the plan under ~40 lines and each task under ~6 lines. Use `<feature>` in snake_case for file names.
+Keep the plan under ~40 lines (Deep: ~55) and each task under ~6 lines. Use `<feature>` in snake_case for file names.
 
 ## 7. Confirm
 1. Show the task list (number, title, tests, depends on), then **"Check these before approving"**: the 2-3 riskiest assumptions or decisions in the plan, one line each: what we assumed, and what breaks if it's wrong (for example: "API returns the user in the login response; if not, task #2 needs an extra `/me` call"). A wrong plan line costs far more than a wrong code line, so this is where your review matters most. Then ask: "Approve the plan?"
