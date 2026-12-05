@@ -1,13 +1,13 @@
 ---
 name: next-task
 description: Build the next task of a planned feature in this session, test-first, then verify and update the tracker with a handoff note. Leaves the changes uncommitted for review. One task per session.
-argument-hint: "[feature] [task-number]"
+argument-hint: "[feature] [task-number] [--on <platforms>]"
 disable-model-invocation: true
 ---
 
 # next-task
 
-Arguments: `$ARGUMENTS` (feature, optional task number)
+Arguments: `$ARGUMENTS` (feature, optional task number, optional `--on <platforms>`)
 
 **Any app.** Commands are written with `fvm`: drop it when the app has no `.fvmrc`. No `.claude/rules/` (skills-only mode, or an app fledge didn't set up): follow the app's own code instead. Read 2-3 files of the same kind first and match their state handling, error handling, logging and tests.
 
@@ -17,6 +17,7 @@ Arguments: `$ARGUMENTS` (feature, optional task number)
 - Start from the plan's **Code map** and the tracker notes: open those files directly instead of searching the codebase. Search only for what they don't cover.
 - Task number given: use it. If its dependencies aren't `done`, say so and ask before continuing.
 - Otherwise: the first `todo` task whose dependencies are all `done`.
+- Device: the plan's `Run on:` line, unless the arguments have `--on <platforms>` (platforms such as `--on web` or `--on android`, or `--on any`: this session only, the plan stays as is). `verify` passes it to the device script as `--want`.
 - Say in one line which task you're doing and what "done when" means for it.
 - Set its tracker status to `doing`. Stay on the `feat/<f>` branch if it exists.
 - Run `git status --short`. Uncommitted changes from an earlier task? Say which files, suggest that task's commit message, and ask: commit them first, or build on top? Don't commit unless the user says so.

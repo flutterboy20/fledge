@@ -48,6 +48,7 @@ It is also fledge's on-switch: the edit and stop hooks only run in an app whose 
 | `names.networkImage` | the safe image widget, or `null` | `null`: the `Image.network` check is off |
 | `flavors` | flavor names, or `[]` | `[]`: CLAUDE.md run commands have no `--flavor` |
 | `legacy` | `{"state": "provider"}` | an app mid-migration: old code uses this, new code uses the main value. Checks for the legacy stack stay off |
+| `run.prefer` | platforms in order, e.g. `{"run": {"prefer": ["android", "web"]}}` | optional. The device for runs outside a planned feature (`ticket`, plain `verify`); a plan's `Run on:` line wins. Missing: any connected device (phone, emulator, Chrome, then boot one), among the platforms the app has folders for |
 | `checksOff` | check ids (`state-watch-in-build`, `dio-outside-core`, ...) | turned off by hand or by `adapt` with the user's OK. Ids are listed by `fvm dart <fledge>/hooks/check.dart --list` |
 
 **Skills-only mode.** No file, a file that doesn't parse, or a `mode` other than `full`: the edit and stop hooks do nothing, so no app is ever checked against a stack it doesn't use. The skills work as usual and follow the app's own code where there are no `.claude/rules/`. The session-start hook says once why the hooks are off (nothing for `"mode": "skills"`, which the user chose) and points to `/fledge:adapt`. `check.dart` run by hand still works without a file, against the defaults above.

@@ -19,7 +19,7 @@ fledge is a Claude Code plugin. It installs **per project** (`--scope project`),
 | Very Good CLI | app scaffold for `/fledge:new-app` | `very_good --version` |
 | Marionette MCP + CLI | lets Claude drive the running app (verify, demo) | `marionette --version` |
 | ffmpeg | `/fledge:demo` builds GIFs, grids and videos | `ffmpeg -version` |
-| A device | Android emulator, iOS Simulator (macOS) or Chrome | `fvm flutter devices` |
+| A device | a phone, Android emulator, iOS Simulator (macOS) or Chrome, for a platform the app has. fledge picks one and boots an emulator when nothing is connected | `fvm flutter devices` |
 
 Install Claude Code if you don't have it: `npm install -g @anthropic-ai/claude-code` (needs Node.js 18+), then run `claude` once and sign in.
 
@@ -48,7 +48,7 @@ Run these in PowerShell.
    winget install ffmpeg
    winget install GitHub.cli
    ```
-5. **Devices**: Chrome works out of the box (`-d chrome`; flavors aren't supported on web). For Android, install Android Studio and create an emulator. iOS builds need a Mac.
+5. **Devices**: Chrome works out of the box for apps with web (flavors aren't supported on web). For Android, install Android Studio and create an emulator in Device Manager: fledge boots it by itself when nothing else is connected. An Android phone: turn on USB debugging (Settings > About phone, tap Build number 7 times, then Developer options), plug it in and tap **Allow** on the phone once. iOS builds need a Mac.
 
 ### 1.3 macOS
 
@@ -285,7 +285,13 @@ You can also call them yourself: `/fledge:verify`, `/fledge:debug <what's wrong>
 
 ### Running the app for verify and demo
 
-Claude starts it for you when needed. To start it yourself:
+Claude starts it for you when needed, on the device `scripts/device.dart` picks: only platforms the app has folders for (an android+ios app never falls back to Chrome), in this order: a phone, a running emulator or simulator, Chrome, then it boots an emulator. A feature's plan has a `Run on:` line (asked once in `plan-feature`) that sets the order for its build sessions; `/fledge:next-task <f> --on web` overrides it for one session. Outside a plan, `run.prefer` in `.claude/fledge.json` does (optional). See what it would pick:
+
+```bash
+fvm dart <fledge>/scripts/device.dart check
+```
+
+To start the app yourself:
 
 ```bash
 # Android emulator or iOS Simulator

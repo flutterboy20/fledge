@@ -45,11 +45,18 @@ Ask questions **one at a time** until every decision that changes the code is ma
 - **Edge cases** (Quick; Deep asks them via `deep.md`): silently check loading/empty/error states, offline or slow network, pagination, auth expiry mid-flow, back navigation or app killed mid-flow, denied permissions, input validation, long text/localization/accessibility. Ask only about the ones that apply and aren't answered.
 - **Real forks**: when two approaches are both valid, give 2 options with a one-line tradeoff each, then your pick.
 - **Follow the answers**: an answer that opens new decisions gets follow-up questions.
-- **"Don't know"**: don't block. Record it as an assumption (plan against mocks if it's API-related) and list it in step 7's checks.
+- **"Don't know"**: don't block. Record it as an assumption (plan against mocks if it's API-related) and list it in step 8's checks.
 
 Interview style adapted from Matt Pocock's `grill-me` skill.
 
-## 4. Choose the tests (always ask, last question)
+## 4. Choose the device (always ask, one question)
+Run `fvm dart "${CLAUDE_SKILL_DIR}/../../scripts/device.dart" check` from the app root (add `--want <run.prefer>` when `.claude/fledge.json` has one). It lists the app's platforms, what is connected, and the emulators it can boot. Ask in one line, with the platforms in the order to try them and your pick from what's there, for example: "Run on: android (Pixel_6_API_36, I'll boot it), then web. Connected now: Chrome. ok, or web / any?"
+- Offer only the app's platforms (an android+ios app never runs on web unless the user adds web; say so if they ask).
+- "any" = whatever is connected (phone, emulator, Chrome, then boot one).
+- The answer becomes the plan's `Run on:` line, platforms only: `Run on: android, web` or `Run on: any`. Build sessions use it for every run; `/fledge:next-task <f> --on web` overrides it for one session.
+- Nothing can run the app (`check` exit 1): show its options, write `Run on: any`, and add a risk line: "No device yet: UI checks will be skipped until one is set up."
+
+## 5. Choose the tests (always ask, last question)
 Ask which test types this feature gets. Let the user pick several, or none:
 - **Unit**: repository and state logic (tools per `state.md` › Tests and `network.md` › Tests)
 - **Widget**: screens render each state, taps call the state holder
@@ -59,21 +66,21 @@ Ask which test types this feature gets. Let the user pick several, or none:
 Recommend based on the feature (usually unit + widget; golden only for screens that must not drift visually; integration only for critical flows like login or checkout). Then confirm the scenarios: the user's own test cases first, plus at most 3 you suggest, which they can drop.
 Write only what was chosen. Never add test types or scenarios the user didn't pick.
 
-## 5. Split into tasks
+## 6. Split into tasks
 - 3 to 8 tasks (Deep: up to 10). Each one fits in one session and ends with something testable.
 - Deep: picked suggestions become their own tasks after the core tasks, never mixed into them.
 - Prefer vertical slices: the first task should be the thinnest path that works end to end where possible (for example: repository + state holder + bare screen for the happy path), then add edges.
 - Each task lists **Done when** (checks a session can run), **Tests** (only the chosen types and the scenarios that belong to this task, or "none"), **Depends on** (task numbers or none), **Touches** (folders).
 
-## 6. Write the files
+## 7. Write the files
 Create `docs/features/<feature>/` with, based on `${CLAUDE_SKILL_DIR}/templates/`:
-- `<feature>_plan.md`: goal, source (ticket link/id), scope in/out, decisions with one-line reasons, code map, API table, design (if any), test plan, risks, later (Deep only: suggestions not picked).
+- `<feature>_plan.md`: goal, source (ticket link/id), run on, scope in/out, decisions with one-line reasons, code map, API table, design (if any), test plan, risks, later (Deep only: suggestions not picked).
 - `<feature>_tasks.md`: the numbered tasks.
 - `<feature>_tracker.md`: one table row per task, all `todo`.
 
 Keep the plan under ~40 lines (Deep: ~55) and each task under ~6 lines. Use `<feature>` in snake_case for file names.
 
-## 7. Confirm
+## 8. Confirm
 1. Show the task list (number, title, tests, depends on), then **"Check these before approving"**: the 2-3 riskiest assumptions or decisions in the plan, one line each: what we assumed, and what breaks if it's wrong (for example: "API returns the user in the login response; if not, task #2 needs an extra `/me` call"). A wrong plan line costs far more than a wrong code line, so this is where your review matters most. Then ask: "Approve the plan?"
 2. On approval: create branch `feat/<feature>` from the current branch (if git is set up). **Don't commit**: the plan files stay uncommitted for review. Suggest the message `docs(<feature>): plan feature` and commit only if the user asks.
 3. End with: "Next: start a new session and run `/fledge:next-task <feature>`."

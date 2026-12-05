@@ -20,6 +20,7 @@ Commands are written with `fvm`: drop it when the app has no `.fvmrc`. No `.clau
 | `dart` on PATH (hooks, MCP servers) | `where dart` / `which dart` resolves to a real `dart.exe` (Windows: `...\fvm\default\bin\cache\dart-sdk\bin`) | README "Once per machine" |
 | Global tools | `fvm dart pub global list` has `very_good_cli`, `marionette_mcp`, `marionette_cli` | `fvm dart pub global activate <name>` |
 | ffmpeg (demo) | `ffmpeg -version` | `winget install ffmpeg` / `brew install ffmpeg` |
+| Device | `fvm dart "${CLAUDE_SKILL_DIR}/../../scripts/device.dart" check` (add `--want` from `run.prefer` in the profile): exit 0. It never boots anything | its listed options (plug in a phone, create an emulator, or add web with the user's OK) |
 | Gitignore | `.gitignore` has `docs/**/demo/*.webm`, `.marionette/` | append them |
 | Plugins | `claude plugin list` shows `fledge` and `dart-flutter` for this project; fledge version vs `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json` | `claude plugin marketplace update fledge`, then `claude plugin update fledge@fledge` |
 | Stack profile | `.claude/fledge.json` exists, `mode` is `full` (hooks on) or `skills` (hooks off, say so); `fvm dart "${CLAUDE_SKILL_DIR}/../../hooks/check.dart" --list` prints no "using defaults" line; the profile still matches `pubspec.yaml` (no state/router/network package it names was removed, none added) | `/fledge:adapt` (re-run after a library change) |

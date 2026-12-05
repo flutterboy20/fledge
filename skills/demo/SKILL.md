@@ -26,7 +26,7 @@ What it builds, all in the demo folder:
 - Read the plan's goal and acceptance criteria (or the ticket). The flow shows those, in the order a user meets them: 3-8 steps.
 
 ## 2. Start the app fresh
-Start the development build in the background (see `verify` step 5 for the command; Chrome: `-d chrome`, no `--flavor`) and read the `ws://…/ws` URI from its output. **Fresh launch every time**: state left from an earlier run makes the captions lie (Marionette's `hot-restart` doesn't reset state on web).
+Pick the device and start the development build in the background as `verify` step 5 says (`scripts/device.dart pick`, then `flutter run -d <id>`, `--flavor` only when the script says `flavor: true`) and read the `ws://…/ws` URI from its output. **Fresh launch every time**: state left from an earlier run makes the captions lie (Marionette's `hot-restart` doesn't reset state on web).
 
 ## 3. Write `flow.json`
 Find the keys once: `marionette --uri <ws> get-interactive-elements` (or the MCP tool). Prefer `--key`; use `--text` only for widgets without a key, and suggest adding a `ValueKey`.

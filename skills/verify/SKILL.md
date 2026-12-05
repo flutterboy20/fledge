@@ -17,7 +17,8 @@ Run in order. Stop at the first failure, find the cause with the `debug` skill, 
 4. **Tests**: first the test files for what changed, then the whole suite: `fvm flutter test`.
 5. **UI check** (only if widgets or flows changed). Use the app like a user would, with the **marionette** MCP tools:
    - No Marionette binding in the app (`MarionetteBinding` in `main`; usual in apps fledge didn't set up): skip the walk, report "UI check skipped: no Marionette binding", and offer to add it (debug builds only, `${CLAUDE_SKILL_DIR}/../../INSTALL.md` 3.5) with the user's OK.
-   - App not running: start the development build in the background on an available device or emulator, with the run command from `CLAUDE.md` (fledge apps: `fvm flutter run --flavor development -t lib/main_development.dart --dart-define-from-file=env/development.json`; no command there: `lib/main_<flavor>.dart` files mean flavors, use the development one; otherwise plain `flutter run`) and read the `ws://…/ws` URI from its output ("Debug service listening on ..."). Connect marionette to that URI. No phone or emulator but Chrome is available: run with `-d chrome` and **without** `--flavor` (flavors aren't supported on web).
+   - App not running: **pick the device** with `fvm dart "${CLAUDE_SKILL_DIR}/../../scripts/device.dart" pick [--want <platforms>]`, from the app root. `--want`: the plan's `Run on:` line (feature work), else `run.prefer` in `.claude/fledge.json`, else leave it out (phone, then running emulator, then Chrome, then it boots an emulator). It prints JSON: use its `id` as `-d <id>`, and pass `--flavor` only when `flavor` is true (web has no flavors). `booted: true`: say you started that emulator. Pass on its `notes` (an unauthorised phone, iOS on Windows). Exit 1: nothing can run the app; report the `error` and `options` and skip the walk. Never add a platform (`flutter create --platforms web`) without the user's OK.
+   - Then start the development build in the background on that device, with the run command from `CLAUDE.md` (fledge apps: `fvm flutter run -d <id> --flavor development -t lib/main_development.dart --dart-define-from-file=env/development.json`; no command there: `lib/main_<flavor>.dart` files mean flavors, use the development one; otherwise plain `flutter run -d <id>`) and read the `ws://…/ws` URI from its output ("Debug service listening on ..."). Connect marionette to that URI.
    - `get_interactive_elements`, then walk the changed flow with `tap`, `enter_text`, `scroll_to`, `press_back_button`. Check each step's result, including error states.
    - `get_logs`: no exceptions or overflow errors during the walk.
    - Screenshot the final state to a file, not inline: `marionette --uri <ws> take-screenshots -o docs/features/<f>/shots/<n>-<slug>.png` (or MCP `take_screenshots` with `inline: false`). Look at the image once with Read. Inline screenshots on every step cost image tokens; take them only when you need to see something mid-walk.
@@ -29,7 +30,7 @@ Run in order. Stop at the first failure, find the cause with the `debug` skill, 
      - Reset to defaults afterwards (`text_scale: 1.0`, `dark_mode: false`).
    - After code edits while the app runs: `hot_reload` (or `hot_restart` for state/init changes) instead of relaunching. On web, Marionette's `hot_restart` fails; stop and relaunch `flutter run` instead.
    - The agent can't see a custom widget: it needs the Marionette configuration (`.claude/rules/architecture.md`, UI section).
-   - No device available: say so plainly. Don't claim the UI was checked.
+   - No device available (the script's exit 1): say so plainly, with its options. Don't claim the UI was checked.
 
 Report as a short checklist with the real result of each step, for example:
 ```

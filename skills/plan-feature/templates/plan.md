@@ -3,6 +3,7 @@
 > {{One sentence: what the user can do when this feature ships.}}
 
 Source: {{ticket id / link, or "verbal"}}
+Run on: {{android, web | any}} <!-- platforms to try, in order; build sessions pass them to scripts/device.dart -->
 
 ## Acceptance criteria
 <!-- From the ticket, nearly verbatim. -->

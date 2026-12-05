@@ -51,7 +51,7 @@ AI agents write Flutter fast but drift: big specs go stale, long sessions lose c
 | `/fledge:ticket <rough text>` | Bug, design tweak or enhancement without the tracker; offers `plan-feature` if it turns out big |
 | `/fledge:debrief <feature>` | One-page HTML debrief: task flow, decisions, architecture and sequence diagrams, screenshots ([example](examples/auth_debrief.html)) |
 | `/fledge:debug [problem]` | Root cause before any fix: reproduce, trace view → cubit → repository → Dio, test one hypothesis at a time, fix with a regression test; stops after three failed fixes |
-| `/fledge:verify` | Codegen, format, analyze, tests; for UI changes, drives the flow in the running app with Marionette and saves screenshots |
+| `/fledge:verify` | Codegen, format, analyze, tests; for UI changes, picks a device (phone, emulator, Chrome, or boots an emulator), drives the flow in the running app with Marionette and saves screenshots |
 | `/fledge:store-ready [android\|ios]` | Audits ids, icons, signing, permissions, privacy and Crashlytics against a store checklist |
 | `/fledge:release [patch\|minor\|major]` | Version bump, changelog, obfuscated production bundle, symbol upload, tag; uploads only when you approve |
 | `/fledge:demo <feature\|ticket> [--video]` | Replays a scripted flow in the running app: per-step screenshots, optional video, storyboard GIF + grid, Before \| After and Design \| Built pairs, verified-steps log |

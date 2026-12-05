@@ -86,6 +86,12 @@ Ask: "Which crash tool: Firebase Crashlytics (default), Sentry, Datadog, or late
 - Write the chosen tool under "Project notes" in CLAUDE.md (`Crash tool: <name>`). Later: write `Crash tool: not set up yet (reportError only logs)`.
 Never write tokens or keys anywhere but where the user tells you.
 
-## 8. Finish
+## 8. Device check
+From the app root: `fvm dart "${CLAUDE_SKILL_DIR}/../../scripts/device.dart" check`. It only reads (`flutter devices`, `flutter emulators`, `adb devices`) and never boots anything.
+- Exit 0: give its `Result:` line in the finish message (for example "runs on Chrome" or "boots Pixel_6_API_36 when the app runs").
+- Exit 1 (nothing here can run the app's platforms, usual for an android+ios app on a PC with no emulator or phone): warn now, not halfway through a feature: "Nothing on this computer can run this app yet, so UI checks will be skipped." Show its options and ask which one: create an emulator (Android Studio's Device Manager; `fvm flutter emulators --create --name pixel` works only when an Android system image is already installed), plug in a phone, add web (`fvm flutter create --platforms web .`: no flavors or Crashlytics on web, so it's only for quick UI checks), or later. Add web or create an emulator only on the user's pick, then run `check` again.
+- Notes it prints (an unauthorised phone, iOS needing a Mac): pass them on.
+
+## 9. Finish
 1. `git init` (if needed). Don't commit: suggest `chore: scaffold app with fledge` and commit only if the user asks.
-2. Tell the user, in 3 lines: where the app is, how to run it, and next step: open a new session in the app folder and run `/fledge:plan-feature <first-feature>`.
+2. Tell the user, in 4 lines: where the app is, how to run it, which device it runs on (step 8), and next step: open a new session in the app folder and run `/fledge:plan-feature <first-feature>`.

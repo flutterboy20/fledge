@@ -26,7 +26,7 @@ It's **big** if any is true: more than ~3 distinct steps, a new screen or route,
 If big, ask: "This is bigger than a ticket. Create tracker files with `/fledge:plan-feature`?" If yes, stop and hand over the restated ticket as the feature description. If no, continue.
 
 ## 3. Do it
-- **Bug**: follow the `debug` skill: root cause before any fix. Reproduce first (UI bugs: drive the app with the marionette tools and save the bug on screen as `docs/tickets/<slug>/demo/before.png` with `marionette --uri <ws> take-screenshots -o <path>`; slug = ticket id or short kebab title). With tests confirmed: a test that fails because of the bug, then fix the cause (not the symptom), then confirm it passes. Without: reproduce on a device, fix, show it fixed.
+- **Bug**: follow the `debug` skill: root cause before any fix. Reproduce first (UI bugs: start the app on the device `verify` step 5 picks, with `--want android,ios` when the bug only shows on phones, then drive it with the marionette tools and save the bug on screen as `docs/tickets/<slug>/demo/before.png` with `marionette --uri <ws> take-screenshots -o <path>`; slug = ticket id or short kebab title). With tests confirmed: a test that fails because of the bug, then fix the cause (not the symptom), then confirm it passes. Without: reproduce on a device, fix, show it fixed.
 - **Design**: make the change following theme and l10n rules. Save the screen before the change as `docs/tickets/<slug>/demo/before.png` (same command). If the screen already has a golden test, update it with `fvm flutter test --update-goldens --tags golden` and look at the new image.
 - **Enhancement**: test-first (red, green, refactor) for the confirmed tests only.
 
