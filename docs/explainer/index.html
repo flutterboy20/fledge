@@ -277,6 +277,7 @@ footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; displ
     <a href="#anatomy">Anatomy</a>
     <a href="#journey">A feature's life</a>
     <a href="#ways">Existing apps</a>
+    <a href="#devices">Devices</a>
     <a href="#skills">Skills</a>
     <a href="#guards">Guardrails</a>
     <a href="#evidence">PR evidence</a>
@@ -301,7 +302,7 @@ footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; displ
     <span class="fact"><b>22</b> automatic rule checks</span>
     <span class="fact"><b>3</b> ways in</span>
     <span class="fact"><b>3</b> evals</span>
-    <span class="fact">v<b>0.6.2</b></span>
+    <span class="fact">v<b>0.7.0</b></span>
   </div>
   <div class="route" role="group" aria-label="fledge route map. Select a stop to open that skill.">
     <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg">
@@ -376,7 +377,7 @@ footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; displ
     <p class="lede">Each session is a fresh Claude. What it knows comes from the files, so the files are written for a reader with no memory.</p>
   </div>
   <div class="journey">
-    <div class="sess"><span class="n">SESSION 1</span><span class="cmd">/fledge:plan-feature auth</span><span class="io"><b>Reads</b> ticket, your context, test cases, Figma links</span><span class="io"><b>Asks</b> ~8 questions (Quick) or every edge case + suggestion lists (Deep), each with a recommended answer, then which test types</span><span class="io"><b>Writes</b> plan · tasks · tracker, branch <code>feat/auth</code></span></div>
+    <div class="sess"><span class="n">SESSION 1</span><span class="cmd">/fledge:plan-feature auth</span><span class="io"><b>Reads</b> ticket, your context, test cases, Figma links</span><span class="io"><b>Asks</b> ~8 questions (Quick) or every edge case + suggestion lists (Deep), each with a recommended answer, then where to run and which test types</span><span class="io"><b>Writes</b> plan · tasks · tracker, branch <code>feat/auth</code></span></div>
     <div class="sess"><span class="n">SESSION 2</span><span class="cmd">/fledge:next-task auth</span><span class="io"><b>Reads</b> the 3 files + code map</span><span class="io"><b>Does</b> task #1 test-first, verify</span><span class="io"><b>Writes</b> handoff note, review guide</span></div>
     <div class="sess"><span class="n">SESSION 3–4</span><span class="cmd">/fledge:next-task auth</span><span class="io"><b>Reads</b> the previous note first</span><span class="io"><b>Does</b> the next task whose dependencies are done</span><span class="io"><b>You</b> review the diff, commit</span></div>
     <div class="sess"><span class="n">SESSION 5</span><span class="cmd">/fledge:demo auth --video</span><span class="io"><b>Does</b> replays the flow, builds storyboard, video, pairs</span><span class="io"><b>Then</b> <code>/fledge:pr</code> embeds them</span></div>
@@ -389,6 +390,7 @@ footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; displ
 - 401 → refresh once, queued
 <b>Code map</b> lib/core/network/…
 <b>Design</b> docs/design/login.md
+<b>Run on</b> android, web
 <b>Tests</b> unit, widget</pre></div>
     <div class="file"><div class="fname">auth_tasks.md</div><pre><b>## 2. Login screen states</b>
 Done when: loading, error, success
@@ -450,6 +452,36 @@ Touches: lib/features/auth/view/</pre></div>
       <p>Anything else (MobX, setState, Beamer, Chopper, GraphQL) gets a rule file written from 2–3 of the app's own files, in the same shape as a pack.</p>
       <h3>Tried on a real app</h3>
       <p>The lab's <code>notes_app</code> (Riverpod 3, http, Navigator, layer-first): 8 real findings, 0 false positives. The run fixed three things in fledge: a folder entry can be a single file, <code>pubspec.lock</code>'s SDK is a minimum, and callbacks are tracked across multi-line bodies.</p>
+    </div>
+  </div>
+</section>
+
+<section id="devices">
+  <div class="head">
+    <div class="eyebrow">Devices · new in 0.7</div>
+    <h2>It finds a device by itself, and never fakes one</h2>
+    <p class="lede">Before 0.7, verify ran on "an available device", which in practice meant Chrome, or you starting an emulator by hand. Now <code>scripts/device.dart</code> picks the device, and boots an emulator when nothing is connected.</p>
+  </div>
+  <div class="flowsteps">
+    <div class="fs"><b>1 · Phone</b><span>An Android phone or an iPhone plugged in. Closest to real use, so it wins.</span></div>
+    <div class="fs"><b>2 · Running emulator</b><span>An Android emulator or iOS Simulator that's already up.</span></div>
+    <div class="fs"><b>3 · Chrome</b><span>Only if the app has a <code>web/</code> folder. One browser is enough: Chrome before Edge.</span></div>
+    <div class="fs"><b>4 · Boot one</b><span><code>flutter emulators --launch</code>, then it waits until Android says booting is done. The lab's Pixel 6 is up in 42 s.</span></div>
+  </div>
+  <div class="files two">
+    <div class="file"><div class="fname">device.dart check · android + ios app on Windows</div><pre><b>App platforms:</b> android, ios
+<b>Connected:</b> none for these platforms
+<b>Can't run this app:</b> Windows, Chrome, Edge
+<b>Emulators to boot:</b> Pixel_6_API_36 (android)
+<b>Note:</b> iOS needs a Mac: iPhones and
+  simulators are skipped here.
+<b>Result:</b> ok, boots Pixel_6_API_36 when
+  the app runs.</pre></div>
+    <div class="card">
+      <h3>Only the app's own platforms</h3>
+      <p>It counts only platforms the app has folders for. An android + ios app never falls back to Chrome: web would be a different build, with no flavors and no Crashlytics. Nothing that can run the app? It says so, lists the fixes (plug in a phone, create an emulator, or add web) and verify reports "UI check skipped". It never adds a platform without your OK.</p>
+      <h3>Asked once, at planning</h3>
+      <p><code>plan-feature</code> asks one question ("Run on: android, then web. ok?") and writes it into the plan as <code>Run on:</code>. Every build session uses it; <code>/fledge:next-task auth --on web</code> overrides it for one session. <code>new-app</code> and <code>doctor</code> run <code>check</code>, so a missing device shows up on day one. A plugged-in phone that hasn't allowed USB debugging gets a "tap Allow" note instead of silently vanishing.</p>
     </div>
   </div>
 </section>
@@ -583,7 +615,8 @@ Touches: lib/features/auth/view/</pre></div>
     <div class="ver"><span class="v">0.4.0<small>bulletproof frontend</small></span><p>A widget that throws in build shows a fallback instead of a red screen. SafeRun turns stray throws into a failure state. AppNetworkImage and a bad-route page. Crash reports carry flavor, route and the last 30 log lines. New checks for <code>!</code>, hard casts and raw network images.</p></div>
     <div class="ver"><span class="v">0.5.0<small>existing apps</small></span><p><code>adapt</code> and the stack profile. Stack packs for state, router and network; rule checks read the profile. Walked through on <code>notes_app</code>: 8 real findings, 0 false positives.</p></div>
     <div class="ver"><span class="v">0.6.0<small>skills only</small></span><p>The profile became the on-switch: no profile, no hooks, and the skills follow the app's own code on any stack. FVM optional: the hooks find the pinned SDK, fvm or plain <code>dart</code>.</p></div>
-    <div class="ver now"><span class="v">0.6.2<small>sharper planning</small></span><p>A SOLID map and design checks in the reviewer (0.6.1). <code>plan-feature</code> asks the costliest questions first, with a Deep mode for every edge case plus UX, performance, security and observability ideas. New Android apps build on AGP 9 with built-in Kotlin.</p></div>
+    <div class="ver"><span class="v">0.6.2<small>sharper planning</small></span><p>A SOLID map and design checks in the reviewer (0.6.1). <code>plan-feature</code> asks the costliest questions first, with a Deep mode for every edge case plus UX, performance, security and observability ideas. New Android apps build on AGP 9 with built-in Kotlin.</p></div>
+    <div class="ver now"><span class="v">0.7.0<small>finds its own device</small></span><p><code>scripts/device.dart</code> picks a phone, a running emulator, Chrome, or boots an emulator, among the app’s own platforms only. <code>plan-feature</code> asks once where to run; <code>next-task --on</code> overrides it. <code>new-app</code> and <code>doctor</code> warn when nothing can run the app.</p></div>
   </div>
   <div class="card">
     <h3>Eval runs, 15 Nov, in order</h3>
@@ -625,7 +658,7 @@ Touches: lib/features/auth/view/</pre></div>
 </section>
 
 <footer>
-  <div>fledge 0.6.2 · <code>github.com/flutterboy20/fledge</code> (private) · setup guide: <code>INSTALL.md</code></div>
+  <div>fledge 0.7.0 · <code>github.com/flutterboy20/fledge</code> (private) · setup guide: <code>INSTALL.md</code></div>
   <div>New apps: Cubit (Bloc when needed) · freezed · Dio · go_router · get_it · flavors · very_good_analysis · bloc_test · mocktail · alchemist. Existing apps keep their own stack.</div>
 </footer>
 </main>
@@ -633,22 +666,22 @@ Touches: lib/features/auth/view/</pre></div>
 <script>
 const SKILLS = [
   { id: "new-app", group: "Start", cmd: "/fledge:new-app <name>", when: "Starting a new Flutter app.",
-    steps: ["Checks fvm, Very Good CLI, Marionette, ffmpeg", "Very Good CLI base with flavors, then adds the stack packages", "Copies core code: Dio + auth refresh, Result, DI, router, env, theme, error reporting, mock API", "Copies 8 rule files, settings guards, CI and the PR template", "Sets up the crash tool you choose; runs analyze and tests"],
+    steps: ["Checks fvm, Very Good CLI, Marionette, ffmpeg", "Very Good CLI base with flavors, then adds the stack packages", "Copies core code: Dio + auth refresh, Result, DI, router, env, theme, error reporting, mock API", "Copies 8 rule files, settings guards, CI and the PR template", "Sets up the crash tool you choose; runs analyze and tests", "Checks a device can run the app; warns on day one if nothing can"],
     out: "A runnable app with tests green, every rule in place and the stack profile written.", guard: "Never writes keys or tokens anywhere you didn't name." },
   { id: "adapt", group: "Start", cmd: "/fledge:adapt [--check-only]", when: "An existing app, or after the app changes a library.",
     steps: ["Detects state, router, HTTP client, DI, models and folders from real imports, not just pubspec", "Shows one table with evidence; one reply corrects any row; asks whether the hooks go on", "Writes .claude/fledge.json and fits rules, CLAUDE.md and settings to the app's stack", "Optional: debug-log + crash wrapper, AppNetworkImage, Marionette binding", "Dry-runs the rule checks, offers to turn off a noisy one, records the analyze and test baseline"],
     out: "Rules and checks that match the app's own stack and folders, plus a baseline.", guard: "Never migrates or rewrites existing code. Never commits." },
   { id: "plan-feature", group: "Build", cmd: "/fledge:plan-feature <feature>", when: "Any feature bigger than a ticket: a new screen, endpoint or flow.",
-    steps: ["Takes the ticket, your context, test cases and Figma links", "An Explore subagent writes a 15-line code map so build sessions don't search", "Quick: ~8 questions, costliest first. Deep (--deep): every edge case, then UX, performance, security and observability pick lists", "Last question: which test types (unit, widget, golden, integration, none)", "Splits into 3–8 vertical-slice tasks; shows the 2–3 riskiest assumptions"],
+    steps: ["Takes the ticket, your context, test cases and Figma links", "An Explore subagent writes a 15-line code map so build sessions don't search", "Quick: ~8 questions, costliest first. Deep (--deep): every edge case, then UX, performance, security and observability pick lists", "Where to run (from what's connected and the emulators it can boot), then which test types (unit, widget, golden, integration, none)", "Splits into 3–8 vertical-slice tasks; shows the 2–3 riskiest assumptions"],
     out: "<f>_plan.md, <f>_tasks.md, <f>_tracker.md and branch feat/<f>. No code.", guard: "Writes only the tests you chose. Leaves the files uncommitted." },
-  { id: "next-task", group: "Build", cmd: "/fledge:next-task [feature] [n]", when: "Once per task, each time in a fresh session.",
+  { id: "next-task", group: "Build", cmd: "/fledge:next-task [feature] [n] [--on <platforms>]", when: "Once per task, each time in a fresh session.",
     steps: ["Picks the first todo task whose dependencies are done", "Reads only the three files and the code map", "Red, green, refactor for the chosen test scenarios", "Runs verify; asks flutter-reviewer for diffs over ~5 files", "Writes a two-line handoff note; proposes a rule line if you corrected it (Learn)"],
     out: "One finished task, uncommitted, with a review guide: files in reading order and the risky spots.", guard: "Stays inside the task. Never commits." },
   { id: "ticket", group: "Build", cmd: "/fledge:ticket <rough text>", when: "Small work: a bug, a design tweak, an enhancement.",
     steps: ["Classifies it and restates it in 2–3 lines", "Size check: big work is handed to plan-feature", "Bugs go through debug; saves before.png", "Verify, then after.png and a Before | After pair", "Review guide and a suggested commit message"],
     out: "A surgical diff plus a before/after image for the PR.", guard: "Asks at most 3 questions, each with a recommended answer." },
   { id: "verify", group: "Check", auto: true, cmd: "verify (Claude runs it)", when: "After any code change. Claude may call it on its own.",
-    steps: ["Codegen if freezed or JSON changed", "Format, analyze (no issues allowed)", "Tests for what changed, then the full suite", "UI: drives the flow in the running app with Marionette, reads logs, saves a screenshot to a file", "Large text 1.5×, dark mode if the app supports it, Design | Built pair if there's a frame"],
+    steps: ["Codegen if freezed or JSON changed", "Format, analyze (no issues allowed)", "Tests for what changed, then the full suite", "UI: picks the device (phone, emulator, Chrome, or boots an emulator), drives the flow with Marionette, reads logs, saves a screenshot to a file", "Large text 1.5×, dark mode if the app supports it, Design | Built pair if there's a frame"],
     out: "A checklist with the real result of each step.", guard: "No \u201cdone\u201d without a fresh check. Never weakens a test to pass." },
   { id: "debug", group: "Check", auto: true, cmd: "/fledge:debug [problem]", when: "Anything broken: failing test, crash, overflow, wrong behavior.",
     steps: ["Reads the whole error and reproduces it", "Traces view → cubit → repository → Dio to where it first goes wrong", "Compares with working code and lists every difference", "Tests one hypothesis at a time with temporary [DEBUG logs", "Fix with a regression test; removes every [DEBUG line"],
@@ -672,7 +705,7 @@ const SKILLS = [
     steps: ["Preflight: clean tree, verify passes", "Version bump with build number", "Changelog from conventional commits + store \u201cWhat's new\u201d", "Obfuscated production bundle; symbols to the crash tool", "Commit, tag, upload, each after asking"],
     out: "A tagged, uploadable release.", guard: "Asks before every commit, push and upload." },
   { id: "doctor", group: "Release", cmd: "/fledge:doctor [--check-only]", when: "Something feels off, or after updating fledge.",
-    steps: ["Checks toolchain, PATH, global tools, plugins, rule checks, analyze, tests", "Compares the app's rules, core code, settings and CI with the templates", "Syncs them while keeping your project-specific lines"],
+    steps: ["Checks toolchain, PATH, global tools, plugins, a usable device, rule checks, analyze, tests", "Compares the app's rules, core code, settings and CI with the templates", "Syncs them while keeping your project-specific lines"],
     out: "A health table and an up-to-date app.", guard: "Never overwrites your DI registrations or routes. Never commits." }
 ];
 const tabs = document.getElementById("tabs");
