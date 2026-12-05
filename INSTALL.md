@@ -13,7 +13,7 @@ fledge is a Claude Code plugin. It installs **per project** (`--scope project`),
 | Tool | Why | Check |
 |---|---|---|
 | Claude Code CLI | runs fledge | `claude --version` |
-| Git + GitHub CLI (`gh`) | branches, PRs (`/fledge:pr`), access to the private repo | `gh auth status` |
+| Git + GitHub CLI (`gh`) | branches, PRs (`/fledge:pr`) | `gh auth status` |
 | A Flutter SDK, with `dart` on PATH | the hooks and MCP servers start plain `dart` | `dart --version` |
 | FVM (Flutter Version Management), recommended | apps with a `.fvmrc` run every fledge command and hook on their pinned version; `/fledge:new-app` pins one. Without FVM, fledge uses `flutter` / `dart` from PATH | `fvm --version` |
 | Very Good CLI | app scaffold for `/fledge:new-app` | `very_good --version` |
@@ -94,12 +94,12 @@ macOS differences you'll notice:
 - `/fledge:demo --video` stops the recording the moment the flow ends. On Windows it records for an estimated time and trims afterwards, so a run takes a few seconds longer.
 - `/fledge:debrief` opens its HTML with `open` instead of `start`.
 
-### 1.4 Give Claude Code access to the private repo
+### 1.4 Sign in to GitHub (for `/fledge:pr`)
 
-fledge lives in a **private** GitHub repo (`flutterboy20/fledge`), so the machine must be signed in to an account that can read it:
+fledge itself is a public GitHub repo (`flutterboy20/fledge`), so installing it needs no login. `/fledge:pr` opens pull requests on **your** app's repo, so sign in once:
 
 ```bash
-gh auth login           # pick GitHub.com, and the account that has access
+gh auth login           # pick GitHub.com
 gh auth setup-git       # lets plain `git clone` over HTTPS use that login
 ```
 
@@ -112,7 +112,7 @@ claude plugin marketplace add flutterboy20/fledge
 claude plugin marketplace add flutter/agent-plugins
 ```
 
-If the first command fails with an authentication error, use the SSH URL instead (needs an SSH key on your GitHub account):
+If the first command fails (for example HTTPS is blocked on your network), use the SSH URL instead (needs an SSH key on your GitHub account):
 
 ```bash
 claude plugin marketplace add git@github.com:flutterboy20/fledge.git
@@ -328,7 +328,7 @@ Coming from fledge 0.4 or older: run `/fledge:adapt` once first (from 0.6 the ho
 | No format or checks after edits | Skills-only mode: no `.claude/fledge.json`, or its `"mode"` isn't `"full"`. Run `/fledge:adapt`, or set `"mode": "full"` |
 | Marionette or Dart MCP server fails to start (Windows) | `%USERPROFILE%\fvm\default\bin\cache\dart-sdk\bin` missing from PATH |
 | `marionette: command not found` | Pub global bin folder missing from PATH (Windows `%LOCALAPPDATA%\Pub\Cache\bin`, macOS `~/.pub-cache/bin`) |
-| `marketplace add` asks for credentials or 404s | `gh auth login` with an account that can see `flutterboy20/fledge`, then `gh auth setup-git`; or use the SSH URL |
+| `marketplace add` asks for credentials or fails | check the name is exactly `flutterboy20/fledge`; or use the SSH URL; behind a proxy, `gh auth login` then `gh auth setup-git` |
 | Claude can't tap a widget | give it a `Key`, or register the custom widget in Marionette's configuration |
 | `/fledge:demo` says ffmpeg not found | `winget install ffmpeg` / `brew install ffmpeg`, new terminal |
 | Edit hook flags code that's right for your app | `// fledge:allow <reason>` on that line; for a whole check, add its id (shown in `[brackets]` after the message) to `checksOff` in `.claude/fledge.json`. Wrong stack detected: `/fledge:adapt` |

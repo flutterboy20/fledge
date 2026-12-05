@@ -94,7 +94,7 @@ Full step-by-step guide (Windows and macOS, new app or existing app, day-to-day 
 2. Global tools: `fvm dart pub global activate very_good_cli`, `fvm dart pub global activate marionette_mcp` and `fvm dart pub global activate marionette_cli` (screenshots to file, video). For `/fledge:demo`: ffmpeg (`winget install ffmpeg` / `brew install ffmpeg`).
 3. Register the marketplaces. This only records where the plugins live and loads nothing:
    ```
-   claude plugin marketplace add flutterboy20/fledge   # private repo: run `gh auth login` + `gh auth setup-git` first
+   claude plugin marketplace add flutterboy20/fledge
    claude plugin marketplace add flutter/agent-plugins
    ```
 
