@@ -30,7 +30,7 @@ Future<Result<Settings>> load() async {
 ```
 
 ## Debug logs
-- `appLog('[Class.method] message')` from `core/debug/agent_log.dart`. It is a `debugPrint` wrapper that runs in debug builds only (release prints nothing), and the lines also reach Marionette `get_logs`. Never `print` or `developer.log`.
+- `appLog('[Class.method] message')` from `core/debug/agent_log.dart`. It is a `debugPrint` wrapper that runs in debug and profile builds (release prints nothing), and the lines also reach Marionette `get_logs`. Never `print` or `developer.log`.
 - Log: each state-holder public method (cubit, notifier, view model, controller) on start (with non-sensitive inputs), each repository call and its outcome (`-> Success` / `-> NetworkFailure`), every catch, and non-obvious branches (redirects, cache hits, retries).
 - Prefix with `[Class.method]` so a log line points at its code.
 - Never log tokens, passwords, auth headers, full user records, or other personal data.

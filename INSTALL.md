@@ -187,7 +187,7 @@ Inside Claude Code:
 ```
 
 1. It shows a table: what it detected, the evidence, and which rules it will use. Correct any row in one reply. If your app is mid-migration (say Provider → Riverpod), it asks which one new code should use.
-2. It asks whether to add the small pieces fledge's rules rely on that your app lacks: a debug-only log function and one crash-report wrapper (`appLog`, `reportError`), a safe network image widget, and the Marionette binding (3.5). They don't touch your state, routing or networking. It also asks whether to turn on fledge's hooks (default: yes; no writes `"mode": "skills"`, see 3.7).
+2. It asks whether to add the small pieces fledge's rules rely on that your app lacks: a log function that's silent in release and one crash-report wrapper (`appLog`, `reportError`), a safe network image widget, and the Marionette binding (3.5). They don't touch your state, routing or networking. It also asks whether to turn on fledge's hooks (default: yes; no writes `"mode": "skills"`, see 3.7).
 3. It writes `.claude/fledge.json`, `.claude/rules/` (your own rule files are kept), `CLAUDE.md` (an existing one is kept; fledge's blocks are added under it), `.claude/settings.json` permissions and `.gitignore` lines.
 4. Dry run: it runs the edit checks over your whole app and shows counts per check, then records your analyze and test results as the starting point. It fixes nothing in your existing code.
 
@@ -195,7 +195,7 @@ Review the diff and commit it yourself. `/fledge:adapt --check-only` shows what 
 
 ### 3.5 Let Claude see the running app (for verify and demo)
 
-adapt adds this when you say yes in 3.4. By hand: add the debug-only Marionette binding:
+adapt adds this when you say yes in 3.4. By hand: add the Marionette binding (debug and profile builds, never release):
 
 ```bash
 fvm flutter pub add marionette_flutter
@@ -209,16 +209,19 @@ import 'package:flutter/widgets.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 
 void main() {
-  if (kDebugMode) {
-    MarionetteBinding.ensureInitialized(); // debug builds only
+  // kReleaseMode is a compile-time constant: release builds drop this branch.
+  if (!kReleaseMode) {
+    MarionetteBinding.ensureInitialized(); // debug and profile builds
   } else {
     WidgetsFlutterBinding.ensureInitialized();
   }
   const app = MyApp();
   // MarionetteDeviceConfig lets Claude switch text scale and dark mode.
-  runApp(kDebugMode ? const MarionetteDeviceConfig(child: app) : app);
+  runApp(!kReleaseMode ? const MarionetteDeviceConfig(child: app) : app);
 }
 ```
+
+Gate on `!kReleaseMode`, not `kDebugMode`: Marionette also works in profile builds (`flutter run --profile`), which is where real performance and animation smoothness show.
 
 Give important buttons and fields a key (`key: const Key('login_submit')`) so flows target them reliably. Custom tappable widgets must be registered in the Marionette configuration (https://marionette.leancode.co/docs/configure).
 

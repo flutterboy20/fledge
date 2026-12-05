@@ -39,7 +39,7 @@ Show one table: area · detected · evidence (`flutter_riverpod: 42 imports`, `l
 - Anything wrong? (one reply corrects any row)
 - Mid-migration only: which one should **new** code use?
 - Missing pieces fledge's rules rely on, only for those the app lacks: add fledge's debug-log + crash wrapper (`core/debug/`: `appLog`, `reportError`, breadcrumbs) and `AppNetworkImage`? (default: yes; they don't touch the app's stack)
-- Let Claude drive the running app (Marionette binding in debug builds, needed by `verify` and `demo`)? (default: yes)
+- Let Claude drive the running app (Marionette binding in debug and profile builds, never release, needed by `verify` and `demo`)? (default: yes)
 - Turn on fledge's hooks for this app? After each edit: format, codegen, analyze, rule check; before a turn ends: analyze + tests for the changed files and a commit-message reminder. (default: yes. No: `"mode": "skills"`; rules and CLAUDE.md are still written, the hooks stay off, and the user can switch later by editing `mode`)
 - No `.fvmrc`, and `fvm --version` works (without fvm, skip this: the app uses plain `flutter`): which Flutter version to pin? (default: the fvm global from `fvm list`, if it satisfies the `flutter:` constraint under `sdks` in `pubspec.lock`; that constraint is a minimum, not the version. Otherwise the newest installed version that does. CI config or the README naming a version beats both)
 

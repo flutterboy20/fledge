@@ -51,4 +51,4 @@ lib/features/<feature>/
 - No `!` or hard `as` casts in views and state code (`errors.md` "Nothing breaks the screen").
 - Keep widgets small; extract a widget class (not a method) when a build method passes ~80 lines.
 - Give important interactive widgets a `ValueKey` (`Key('login_submit')`) so agents and tests can target them reliably.
-- Marionette (debug only) lets the agent drive the app. Material widgets work as is; a custom tappable or input widget must be registered in the Marionette configuration (see marionette.leancode.co/docs/configure) or the agent can't see it.
+- Marionette (debug and profile builds, gated on `!kReleaseMode`) lets the agent drive the app. Material widgets work as is; a custom tappable or input widget must be registered in the Marionette configuration (see marionette.leancode.co/docs/configure) or the agent can't see it.

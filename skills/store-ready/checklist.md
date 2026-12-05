@@ -30,7 +30,7 @@ Check each item against the actual project files. Store requirements change: whe
 - [ ] Production config points to the production API (`env/production.json` in fledge apps)
 - [ ] No secrets in `env/*.json` or source (they ship in the binary)
 - [ ] Dio logging off outside development; no `print`/debug output
-- [ ] `MarionetteBinding` (if the app has one) initialized only under `kDebugMode`
+- [ ] `MarionetteBinding` (if the app has one) initialized only under `!kReleaseMode` (or `kDebugMode`), so release builds never start it
 - [ ] Crash tool (Crashlytics / Sentry / Datadog) initialized for production (fledge apps: wired into `reportError` `_send`); a test error reached its console with the `flavor` and `route` keys and breadcrumbs
 - [ ] Web build (if any) uses a crash tool that supports web (Crashlytics doesn't)
 - [ ] *(fledge)* `bootstrap.dart` still sets `ErrorWidget.builder = errorFallbackBuilder` outside debug; every async cubit method uses `safeRun`; `check.dart --strict` finds no `!`, hard `as` or `Image.network` in views/cubits

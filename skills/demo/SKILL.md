@@ -21,7 +21,7 @@ What it builds, all in the demo folder:
 | `flow.mp4`, `flow-preview.gif` (`--video`) | real recording of the run, trimmed | GIF inline, MP4 linked |
 
 ## 1. Check
-- The app has a Marionette binding (`MarionetteBinding` in `main`, debug builds only). None (usual in apps fledge didn't set up): demo drives the app through it, so offer to add it (`${CLAUDE_SKILL_DIR}/../../INSTALL.md` 3.5) with the user's OK, and stop until it's there.
+- The app has a Marionette binding (`MarionetteBinding` in `main`, debug and profile builds only). None (usual in apps fledge didn't set up): demo drives the app through it, so offer to add it (`${CLAUDE_SKILL_DIR}/../../INSTALL.md` 3.5) with the user's OK, and stop until it's there.
 - `ffmpeg -version` and `marionette --version` work. Missing: `winget install ffmpeg` / `brew install ffmpeg`; `fvm dart pub global activate marionette_cli`. Stop until they do.
 - Read the plan's goal and acceptance criteria (or the ticket). The flow shows those, in the order a user meets them: 3-8 steps.
 
