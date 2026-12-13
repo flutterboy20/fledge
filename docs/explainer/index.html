@@ -303,7 +303,7 @@ footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; displ
     <span class="fact"><b>22</b> automatic rule checks</span>
     <span class="fact"><b>3</b> ways in</span>
     <span class="fact"><b>3</b> evals</span>
-    <span class="fact">v<b>0.7.1</b></span>
+    <span class="fact">v<b>0.7.2</b></span>
   </div>
   <div class="route" role="group" aria-label="fledge route map. Select a stop to open that skill.">
     <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg">
@@ -363,11 +363,11 @@ footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; displ
     <div class="part"><div class="when">On every edit, stop, start</div><h3>Hooks · 3</h3><ul><li>post-edit: fix, format, codegen, analyze, rule check</li><li>stop-gate: analyze + changed tests before a turn ends</li><li>session-start: open features and next task</li><li>edit + stop hooks run only with <code>"mode": "full"</code></li></ul></div>
     <div class="part"><div class="when">Before a risky tool call</div><h3>Guards</h3><ul><li><code>settings.json</code> denies edits to generated files</li><li>Asks before commit, push, reset, restore, clean, <code>rm -rf</code></li></ul></div>
     <div class="part"><div class="when">On demand</div><h3>Agents · 2</h3><ul><li><code>flutter-reviewer</code>: read-only review of bigger diffs</li><li><code>test-writer</code>: tests for existing code, never touches production code</li></ul></div>
-    <div class="part"><div class="when">On demand (tool search)</div><h3>MCP servers</h3><ul><li>Marionette: drive the running app in debug or profile builds</li><li>Context7: current library docs, trigger-only</li><li>Dart MCP (official): LSP, runtime errors</li><li>Figma (yours): frames, via <code>figma-frames</code></li></ul></div>
+    <div class="part"><div class="when">On demand (tool search)</div><h3>MCP servers</h3><ul><li>Marionette: drive the running debug app</li><li>Context7: current library docs, trigger-only</li><li>Dart MCP (official): LSP, runtime errors</li><li>Figma (yours): frames, via <code>figma-frames</code></li></ul></div>
   </div>
   <div class="card">
     <h3>Templates: the code <code>new-app</code> drops in</h3>
-    <p><code>lib/core/</code>: <code>createDio</code> with a queued auth-refresh interceptor, <code>guard()</code> → <code>Result&lt;T&gt;</code>, <code>AppFailure</code>, <code>TokenStorage</code>, get_it, one GoRouter, light + dark theme, <code>appLog()</code> (debug and profile only), <code>reportError()</code> (the one door to Crashlytics, Sentry or Datadog), <code>ErrorView</code> / <code>EmptyView</code>, and <code>MockApiInterceptor</code> so UI work starts before the API exists. Marionette is wired in debug builds only.</p>
+    <p><code>lib/core/</code>: <code>createDio</code> with a queued auth-refresh interceptor, <code>guard()</code> → <code>Result&lt;T&gt;</code>, <code>AppFailure</code>, <code>TokenStorage</code>, get_it, one GoRouter, light + dark theme, <code>appLog()</code> (debug-only), <code>reportError()</code> (the one door to Crashlytics, Sentry or Datadog), <code>ErrorView</code> / <code>EmptyView</code>, and <code>MockApiInterceptor</code> so UI work starts before the API exists. Marionette is wired in debug builds only.</p>
   </div>
 </section>
 
@@ -618,7 +618,8 @@ Touches: lib/features/auth/view/</pre></div>
     <div class="ver"><span class="v">0.6.0<small>skills only</small></span><p>The profile became the on-switch: no profile, no hooks, and the skills follow the app's own code on any stack. FVM optional: the hooks find the pinned SDK, fvm or plain <code>dart</code>.</p></div>
     <div class="ver"><span class="v">0.6.2<small>sharper planning</small></span><p>A SOLID map and design checks in the reviewer (0.6.1). <code>plan-feature</code> asks the costliest questions first, with a Deep mode for every edge case plus UX, performance, security and observability ideas. New Android apps build on AGP 9 with built-in Kotlin.</p></div>
     <div class="ver"><span class="v">0.7.0<small>finds its own device</small></span><p><code>scripts/device.dart</code> picks a phone, a running emulator, Chrome, or boots an emulator, among the app’s own platforms only. <code>plan-feature</code> asks once where to run; <code>next-task --on</code> overrides it. <code>new-app</code> and <code>doctor</code> warn when nothing can run the app.</p></div>
-    <div class="ver now"><span class="v">0.7.1<small>profile builds</small></span><p>Marionette and agent logs switch on for every non-release build (<code>!kReleaseMode</code>), so agents can drive <code>flutter run --profile</code> and judge real frame timing and animation smoothness. Release binaries still drop it all; crash reporting stays release-only. The repo is now public: installing needs no GitHub login.</p></div>
+    <div class="ver"><span class="v">0.7.1<small>profile builds</small></span><p>Marionette and agent logs switch on for every non-release build (<code>!kReleaseMode</code>), so agents can drive <code>flutter run --profile</code> and judge real frame timing and animation smoothness. Release binaries still drop it all; crash reporting stays release-only. The repo is now public: installing needs no GitHub login.</p></div>
+    <div class="ver now"><span class="v">0.7.2<small>back to debug only</small></span><p>Marionette and agent logs are gated on <code>kDebugMode</code> again. No skill ran profile builds, profile mode does not run on emulators, hot reload is missing there, and screenshots cannot show jank anyway. Profile support comes back only with a skill that records a performance timeline.</p></div>
   </div>
   <div class="card">
     <h3>Eval runs, 15 Nov, in order</h3>
@@ -660,7 +661,7 @@ Touches: lib/features/auth/view/</pre></div>
 </section>
 
 <footer>
-  <div>fledge 0.7.1 · <code>github.com/flutterboy20/fledge</code> (public) · setup guide: <code>INSTALL.md</code></div>
+  <div>fledge 0.7.2 · <code>github.com/flutterboy20/fledge</code> (public) · setup guide: <code>INSTALL.md</code></div>
   <div>New apps: Cubit (Bloc when needed) · freezed · Dio · go_router · get_it · flavors · very_good_analysis · bloc_test · mocktail · alchemist. Existing apps keep their own stack.</div>
 </footer>
 </main>

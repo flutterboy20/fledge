@@ -31,10 +31,9 @@ class AppBlocObserver extends BlocObserver {
 Future<void> bootstrap(FutureOr<Widget> Function() builder) {
   return runZoned(
     () async {
-      // Marionette lets AI agents see and drive the app. Debug and profile
-      // builds only: kReleaseMode is a compile-time constant, so release
-      // builds drop this branch and never start it.
-      if (!kReleaseMode) {
+      // Marionette lets AI agents see and drive the app. Debug builds only:
+      // release builds never start it.
+      if (kDebugMode) {
         MarionetteBinding.ensureInitialized(
           MarionetteConfiguration(logCollector: agentLogCollector),
         );
@@ -66,12 +65,12 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) {
 
       final app = await builder();
       // MarionetteDeviceConfig lets agents switch text scale and dark mode.
-      runApp(!kReleaseMode ? MarionetteDeviceConfig(child: app) : app);
+      runApp(kDebugMode ? MarionetteDeviceConfig(child: app) : app);
     },
     zoneSpecification: ZoneSpecification(
       print: (self, parent, zone, line) {
         parent.print(zone, line);
-        if (!kReleaseMode) agentLogCollector.addLog(line);
+        if (kDebugMode) agentLogCollector.addLog(line);
       },
     ),
   );
