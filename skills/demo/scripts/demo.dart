@@ -62,9 +62,11 @@ Future<void> _run(List<String> args) async {
   final dir = flowFile.parent;
 
   final uri = _opt(args, '--uri') ?? flow['uri'] as String?;
-  if (uri == null || !uri.startsWith('ws')) {
+  // Marionette 1.0 takes the URI as flutter run prints it (http://...=/) or
+  // its ws://.../ws form.
+  if (uri == null || !RegExp(r'^(ws|wss|http|https)://').hasMatch(uri)) {
     throw _DemoError(
-      'No VM service URI. Pass --uri ws://.../ws (from "Debug service listening on" in flutter run output).',
+      'No VM service URI. Pass --uri with the address from "Debug service listening on" in flutter run output (ws://.../ws or http://.../).',
     );
   }
   final pause = (flow['pause'] as num?)?.toDouble() ?? 1.0;

@@ -50,5 +50,5 @@ lib/features/<feature>/
 - Network images through `AppNetworkImage(url, width:, height:)` from `core/widgets/`, never `Image.network`.
 - No `!` or hard `as` casts in views and state code (`errors.md` "Nothing breaks the screen").
 - Keep widgets small; extract a widget class (not a method) when a build method passes ~80 lines.
-- Give important interactive widgets a `ValueKey` (`Key('login_submit')`) so agents and tests can target them reliably.
-- Marionette (debug only) lets the agent drive the app. Material widgets work as is; a custom tappable or input widget must be registered in the Marionette configuration (see marionette.leancode.co/docs/configure) or the agent can't see it.
+- Give important interactive widgets a `ValueKey` (`Key('login_submit')`) so agents and tests can target them reliably. Icon-only buttons need a key or a `tooltip`: Marionette drops icon glyphs, so they list with no text.
+- Marionette (debug only) lets the agent drive the app. Material widgets work as is (from `material_ui`, only with `marionette_material` and `.withMaterialUi()` in `bootstrap.dart`); a custom tappable or input widget must be registered in the Marionette configuration (see marionette.leancode.co/docs/configure) or the agent can't see it.

@@ -18,7 +18,9 @@ Commands are written with `fvm`: drop it when the app has no `.fvmrc`. No `.clau
 |---|---|---|
 | Flutter | `.fvmrc`: `fvm --version` works and `fvm flutter --version` matches it. No `.fvmrc`: `flutter --version` (fvm is optional) | `fvm use <version>` |
 | `dart` on PATH (hooks, MCP servers) | `where dart` / `which dart` resolves to a real `dart.exe` (Windows: `...\fvm\default\bin\cache\dart-sdk\bin`) | README "Once per machine" |
-| Global tools | `fvm dart pub global list` has `very_good_cli`, `marionette_mcp`, `marionette_cli` | `fvm dart pub global activate <name>` |
+| Global tools | `fvm dart pub global list` has `very_good_cli`, and `marionette_mcp` and `marionette_cli` at 1.0 or newer, both on the same version | `fvm dart pub global activate <name>` |
+| Marionette version (app has `marionette_flutter`) | its version in `pubspec.lock` equals the global `marionette_mcp` / `marionette_cli` version (`connect` refuses any mismatch); `marionette_material` / `marionette_cupertino`, if present, match too | upgrade the older side: `fvm flutter pub upgrade --major-versions marionette_flutter` (and the UI packages), or activate the global tools again (INSTALL.md 6) |
+| Marionette UI integration (app has `marionette_flutter`) | grep `lib/` for `package:material_ui/` and `package:cupertino_ui/` imports (source, not `pubspec.lock`). Each one imported needs its package (`marionette_material` / `marionette_cupertino`) in `pubspec.yaml` and `.withMaterialUi()` / `.withCupertinoUi()` on the `MarionetteConfiguration` in `bootstrap.dart` or `main` | INSTALL.md 3.5 |
 | ffmpeg (demo) | `ffmpeg -version` | `winget install ffmpeg` / `brew install ffmpeg` |
 | Device | `fvm dart "${CLAUDE_SKILL_DIR}/../../scripts/device.dart" check` (add `--want` from `run.prefer` in the profile): exit 0. It never boots anything | its listed options (plug in a phone, create an emulator, or add web with the user's OK) |
 | Gitignore | `.gitignore` has `docs/**/demo/*.webm`, `.marionette/` | append them |
@@ -45,7 +47,7 @@ For each file that differs, show a short summary (what the template adds or chan
 ## 3. Sync (skip with `--check-only`)
 Ask once: "Update these files to the current templates?" (list them). On yes:
 - **Rules**: take the template's (or pack's) text with the app's `paths:` and names, keep the `fledge:app` sections as they are, then re-add every project-specific line the app added (lines from the Learn step, project notes). When unsure whether a line is project-specific, keep it and say so.
-- **Core code**: apply the template's changes but keep app changes (extra interceptors, registrations, routes). Never overwrite `injection.dart` registrations or `app_router.dart` routes.
+- **Core code**: apply the template's changes but keep app changes (extra interceptors, registrations, routes). Never overwrite `injection.dart` registrations or `app_router.dart` routes, and keep the app's `.withMaterialUi()` / `.withCupertinoUi()` calls and their imports in `bootstrap.dart`.
 - **Settings**: merge `permissions` entries; keep everything else (`enabledPlugins`, the user's own rules). Drop `Write(...)` deny lines fledge added before 0.6: Claude Code never matches them (it warns at start-up), and the `Edit(...)` lines already block writes.
 - **New files** (CI, PR template, new rules, new core files): copy as is.
 - New core files that need l10n keys or assets (see `new-app` steps 3 and 4): add those too.

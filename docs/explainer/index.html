@@ -303,7 +303,7 @@ footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; displ
     <span class="fact"><b>22</b> automatic rule checks</span>
     <span class="fact"><b>3</b> ways in</span>
     <span class="fact"><b>3</b> evals</span>
-    <span class="fact">v<b>0.7.2</b></span>
+    <span class="fact">v<b>0.8.0</b></span>
   </div>
   <div class="route" role="group" aria-label="fledge route map. Select a stop to open that skill.">
     <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg">
@@ -619,7 +619,8 @@ Touches: lib/features/auth/view/</pre></div>
     <div class="ver"><span class="v">0.6.2<small>sharper planning</small></span><p>A SOLID map and design checks in the reviewer (0.6.1). <code>plan-feature</code> asks the costliest questions first, with a Deep mode for every edge case plus UX, performance, security and observability ideas. New Android apps build on AGP 9 with built-in Kotlin.</p></div>
     <div class="ver"><span class="v">0.7.0<small>finds its own device</small></span><p><code>scripts/device.dart</code> picks a phone, a running emulator, Chrome, or boots an emulator, among the app’s own platforms only. <code>plan-feature</code> asks once where to run; <code>next-task --on</code> overrides it. <code>new-app</code> and <code>doctor</code> warn when nothing can run the app.</p></div>
     <div class="ver"><span class="v">0.7.1<small>profile builds</small></span><p>Marionette and agent logs switch on for every non-release build (<code>!kReleaseMode</code>), so agents can drive <code>flutter run --profile</code> and judge real frame timing and animation smoothness. Release binaries still drop it all; crash reporting stays release-only. The repo is now public: installing needs no GitHub login.</p></div>
-    <div class="ver now"><span class="v">0.7.2<small>back to debug only</small></span><p>Marionette and agent logs are gated on <code>kDebugMode</code> again. No skill ran profile builds, profile mode does not run on emulators, hot reload is missing there, and screenshots cannot show jank anyway. Profile support comes back only with a skill that records a performance timeline.</p></div>
+    <div class="ver"><span class="v">0.7.2<small>back to debug only</small></span><p>Marionette and agent logs are gated on <code>kDebugMode</code> again. No skill ran profile builds, profile mode does not run on emulators, hot reload is missing there, and screenshots cannot show jank anyway. Profile support comes back only with a skill that records a performance timeline.</p></div>
+    <div class="ver now"><span class="v">0.8.0<small>Marionette 1.0</small></span><p>Apps on <code>material_ui</code> / <code>cupertino_ui</code> get <code>marionette_material</code> / <code>marionette_cupertino</code>, or the agent would see no buttons. <code>verify</code> connects with the app's UI libraries, reads form state from the element list, and on macOS and Linux gets past permission dialogs and system pickers with the native lane. <code>doctor</code> checks that the app and the global tools run the exact same Marionette version.</p></div>
   </div>
   <div class="card">
     <h3>Eval runs, 15 Nov, in order</h3>
@@ -661,7 +662,7 @@ Touches: lib/features/auth/view/</pre></div>
 </section>
 
 <footer>
-  <div>fledge 0.7.2 · <code>github.com/flutterboy20/fledge</code> (public) · setup guide: <code>INSTALL.md</code></div>
+  <div>fledge 0.8.0 · <code>github.com/flutterboy20/fledge</code> (public) · setup guide: <code>INSTALL.md</code></div>
   <div>New apps: Cubit (Bloc when needed) · freezed · Dio · go_router · get_it · flavors · very_good_analysis · bloc_test · mocktail · alchemist. Existing apps keep their own stack.</div>
 </footer>
 </main>

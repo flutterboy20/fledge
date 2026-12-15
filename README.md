@@ -25,7 +25,7 @@ AI agents write Flutter fast but drift: big specs go stale, long sessions lose c
 - **Guarantees, not requests.** A hook auto-fixes, formats, regenerates freezed code and analyzes every Dart file Claude edits, and feeds errors back right away.
 - **Evidence, not claims.** Nothing is called done or fixed without a fresh check in the same session. Bugs get a root cause before a fix.
 - **It learns your conventions.** When you correct something that applies generally, it proposes one line for the project rules, and adds it only with your OK.
-- **It uses the app, not just the code.** Through [Marionette](https://marionette.leancode.co), verify taps, types and scrolls through the changed flow in the running app, reads its logs, checks dark mode and large text, and saves screenshots for the debrief.
+- **It uses the app, not just the code.** Through [Marionette](https://marionette.leancode.co), verify taps, types and scrolls through the changed flow in the running app, reads its logs, checks dark mode and large text, and saves screenshots for the debrief. On macOS and Linux it also gets past permission dialogs, system pickers and WebViews (Marionette's native lane).
 - **PRs show what was built.** `/fledge:demo` replays the flow from a small script, screenshots every step and can record a video. ffmpeg then builds a storyboard GIF, a grid, Before | After and Design | Built pairs, and a verified-steps log written from real command results. `/fledge:pr` embeds them.
 - **Figma everywhere, fetched once.** Any figma.com link, in any skill, goes through `figma-frames`: screenshot downloaded by URL (no inline image), notes cached in `docs/design/` for every later session.
 - **You review before anything is committed.** Changes stay uncommitted so the IDE shows the diff; you commit, or ask Claude to.
@@ -119,7 +119,9 @@ For a brand-new app, run those two commands in your apps workspace folder, then 
 
 Last end-to-end run: Windows 11, Flutter 3.50.0 / Dart 3.14, Very Good CLI 1.6.0, marionette 0.7.0. `new-app` scaffolded a demo app; analyze clean, 12 tests passed; hooks ran from the installed plugin; Marionette connected to the app in Chrome, listed elements, read logs, switched dark mode and text scale, and took screenshots.
 
-Known limits: on Flutter web, flavors aren't supported and Marionette's `hot_restart` fails (relaunch instead). iOS builds need macOS.
+Marionette 1.0 check (2026-12-15, Flutter 3.50.1, marionette 1.0.0, `fledge_demo` in Chrome with `marionette_material`): `doctor --required-ui-library material_ui` reported the integration configured; elements listed through the `http://…=/` URI; tap, logs, 1.5× text scale and screenshot worked; `demo.dart` ran a 2-step flow and built the storyboard. Analyze clean, 21 tests passed. The native lane wasn't tried (it needs macOS or Linux).
+
+Known limits: on Flutter web, flavors aren't supported and Marionette's `hot_restart` fails (relaunch instead). iOS builds need macOS. Marionette's native lane (system dialogs, pickers, WebViews) runs only on macOS and Linux hosts. The app's `marionette_flutter` must be the exact version of the global `marionette_mcp` / `marionette_cli`.
 
 ## Developing fledge
 

@@ -14,7 +14,7 @@ Templates live in `${CLAUDE_SKILL_DIR}/templates/`. Use `fvm` for every Flutter/
 ## 0. Check tools
 Run and fix what's missing before anything else:
 - `fvm --version` (required, stop if missing)
-- `fvm dart pub global list` must include `very_good_cli`, `marionette_mcp` and `marionette_cli`; activate what's missing with `fvm dart pub global activate <name>`
+- `fvm dart pub global list` must include `very_good_cli`, `marionette_mcp` and `marionette_cli`; activate what's missing with `fvm dart pub global activate <name>`. Activate `marionette_mcp` and `marionette_cli` again even when present: it brings them to the latest version, which step 3's `pub add` also picks, and Marionette's `connect` refuses an app whose `marionette_flutter` version differs. Upgraded: tell the user to restart the Claude session so the MCP server runs the new version.
 - `ffmpeg -version` works (for `/fledge:demo`; `winget install ffmpeg` / `brew install ffmpeg`). Missing: warn and continue.
 - `git --version`
 
@@ -43,7 +43,7 @@ fvm flutter pub add dev:build_runner dev:freezed dev:json_serializable dev:bloc_
 
 ## 4. Core code
 1. Copy `${CLAUDE_SKILL_DIR}/templates/lib/` into the app's `lib/`, `templates/test/` into `test/`, `templates/env/` to `env/`, and `templates/assets/` to `assets/`. In `pubspec.yaml` under `flutter:`, add `assets: [assets/mock_api/]` (fixtures for `MockApiInterceptor`, see `rules/network.md`).
-2. Replace every `{{PACKAGE}}` with the app's package name, then run `fvm dart fix --apply` so import order and constructor style match this Dart version's lints. If the generated `app/view/app.dart` imports `package:material_ui/material_ui.dart` (newer Flutter), use that import instead of `package:flutter/material.dart` in the copied files too. The copied `test/app/view/app_test.dart` replaces the template's counter test.
+2. Replace every `{{PACKAGE}}` with the app's package name, then run `fvm dart fix --apply` so import order and constructor style match this Dart version's lints. If the generated `app/view/app.dart` imports `package:material_ui/material_ui.dart` (newer Flutter), use that import instead of `package:flutter/material.dart` in the copied files too, and wire Marionette's integration for it, or the agent sees no buttons or fields: `fvm flutter pub add marionette_material`, import `package:marionette_material/marionette_material.dart` in `bootstrap.dart`, and call `.withMaterialUi()` on its `MarionetteConfiguration(...)` (same for `cupertino_ui` imported directly: `marionette_cupertino`, `.withCupertinoUi()`; INSTALL.md 3.5). The copied `test/app/view/app_test.dart` replaces the template's counter test.
 3. Add these keys to every `lib/l10n/arb/*.arb` file (translate for other locales) and remove the counter keys:
    `homeTitle` "Home", `homeWelcome` "Welcome to <app name>", `retry` "Try again", `emptyDefault` "Nothing here yet", `errorNetwork` "No internet connection. Check your connection and try again.", `errorTimeout` "The server is taking too long. Try again.", `errorUnauthorized` "Your session has expired. Please sign in again.", `errorServer` "Something went wrong on our side. Try again later.", `errorUnknown` "Something went wrong. Try again.", `errorPageNotFound` "This page doesn't exist.", `goHome` "Go to home". Regenerate l10n the way the template does (`fvm flutter gen-l10n` if there is an `l10n.yaml`).
 4. Wire it up:

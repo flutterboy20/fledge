@@ -22,7 +22,8 @@ What it builds, all in the demo folder:
 
 ## 1. Check
 - The app has a Marionette binding (`MarionetteBinding` in `main`, debug builds only). None (usual in apps fledge didn't set up): demo drives the app through it, so offer to add it (`${CLAUDE_SKILL_DIR}/../../INSTALL.md` 3.5) with the user's OK, and stop until it's there.
-- `ffmpeg -version` and `marionette --version` work. Missing: `winget install ffmpeg` / `brew install ffmpeg`; `fvm dart pub global activate marionette_cli`. Stop until they do.
+- `ffmpeg -version` works, and `fvm dart pub global list` shows `marionette_cli` on the same version as the app's `marionette_flutter` (`pubspec.lock`; Marionette refuses a mismatch). Missing: `winget install ffmpeg` / `brew install ffmpeg`; `fvm dart pub global activate marionette_cli`. Versions differ: `${CLAUDE_SKILL_DIR}/../../INSTALL.md` 6. Stop until they do.
+- App source imports `material_ui` / `cupertino_ui`: the binding needs its integration (INSTALL.md 3.5), or `get-interactive-elements` finds nothing to tap.
 - Read the plan's goal and acceptance criteria (or the ticket). The flow shows those, in the order a user meets them: 3-8 steps.
 
 ## 2. Start the app fresh
@@ -43,7 +44,8 @@ Find the keys once: `marionette --uri <ws> get-interactive-elements` (or the MCP
   ]
 }
 ```
-- Each step runs its `do` commands (any Marionette CLI command: `tap`, `enter-text`, `scroll-to`, `swipe`, `press-back-button`, `set-device-config`, ...), waits `pause` seconds, then screenshots. `"shot": false` skips the screenshot.
+- Each step runs its `do` commands (any Marionette CLI command: `tap`, `enter-text`, `scroll-to`, `swipe`, `press-back-button`, `set-device-config`, ...), waits `pause` seconds, then screenshots. `"shot": false` skips the screenshot. Drag-to-reorder: `["swipe", "--key", "item_1", "--direction", "down", "--hold-duration", "600"]` (ms held before the drag).
+- Step screenshots show only the Flutter view: a permission dialog or system picker won't appear in them. Start from a state past them (permission already granted), or leave that part to `verify`.
 - Step 1 sets the starting look (`--reset`, light mode) so every run looks the same.
 - Only demo data: the mock API fixtures or a test account from the project's seed files. Never a real password or real personal data; the screenshots go into the repo.
 - Dark mode and large text: add steps only if CLAUDE.md "App settings" says supported.

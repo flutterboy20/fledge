@@ -17,7 +17,7 @@ fledge is a Claude Code plugin. It installs **per project** (`--scope project`),
 | A Flutter SDK, with `dart` on PATH | the hooks and MCP servers start plain `dart` | `dart --version` |
 | FVM (Flutter Version Management), recommended | apps with a `.fvmrc` run every fledge command and hook on their pinned version; `/fledge:new-app` pins one. Without FVM, fledge uses `flutter` / `dart` from PATH | `fvm --version` |
 | Very Good CLI | app scaffold for `/fledge:new-app` | `very_good --version` |
-| Marionette MCP + CLI | lets Claude drive the running app (verify, demo) | `marionette --version` |
+| Marionette MCP + CLI, 1.0 or newer | lets Claude drive the running app (verify, demo). Must be the same version as the app's `marionette_flutter`, or `connect` refuses | `dart pub global list` |
 | ffmpeg | `/fledge:demo` builds GIFs, grids and videos | `ffmpeg -version` |
 | A device | a phone, Android emulator, iOS Simulator (macOS) or Chrome, for a platform the app has. fledge picks one and boots an emulator when nothing is connected | `fvm flutter devices` |
 
@@ -220,7 +220,40 @@ void main() {
 }
 ```
 
-Give important buttons and fields a key (`key: const Key('login_submit')`) so flows target them reliably. Custom tappable widgets must be registered in the Marionette configuration (https://marionette.leancode.co/docs/configure).
+**App on `material_ui` / `cupertino_ui`** (newer Flutter: the app's source imports `package:material_ui/...` or `package:cupertino_ui/...` instead of `package:flutter/material.dart`): Marionette can't see those widgets without its integration package. Check the source imports, not `pubspec.lock` (material_ui loads cupertino_ui; that needs nothing). Needs Flutter 3.44+.
+
+```bash
+fvm flutter pub add marionette_material    # source imports material_ui
+fvm flutter pub add marionette_cupertino   # source imports cupertino_ui itself
+```
+
+```dart
+import 'package:marionette_material/marionette_material.dart';
+
+MarionetteBinding.ensureInitialized(
+  const MarionetteConfiguration().withMaterialUi(), // .withCupertinoUi() too when both
+);
+```
+
+**App already has its own binding** (Sentry and some other SDKs make one): `MarionetteBinding.ensureInitialized()` throws. Mix Marionette into that binding instead, last in the `with` list, still under `kDebugMode`:
+
+```dart
+class AppBinding extends WidgetsFlutterBinding
+    with OtherBindingMixin, MarionetteBindingMixin {
+  AppBinding(this.configuration);
+  @override
+  final MarionetteConfiguration configuration;
+}
+
+// in main(), debug builds only:
+MarionetteBindingMixin.ensureInitialized(
+  () => AppBinding(const MarionetteConfiguration()),
+);
+```
+
+Keep `marionette_flutter` (and `marionette_material` / `marionette_cupertino`) on the same version as the global `marionette_mcp` / `marionette_cli` (`dart pub global list`): `connect` refuses any mismatch. Upgrade them together.
+
+Give important buttons and fields a key (`key: const Key('login_submit')`) so flows target them reliably; an icon-only button needs a key or a `tooltip` (Marionette drops icon glyphs from its listing). Custom tappable widgets must be registered in the Marionette configuration (https://marionette.leancode.co/docs/configure).
 
 ### 3.6 Finish
 
@@ -327,6 +360,10 @@ Coming from fledge 0.4 or older: run `/fledge:adapt` once first (from 0.6 the ho
 | `marionette: command not found` | Pub global bin folder missing from PATH (Windows `%LOCALAPPDATA%\Pub\Cache\bin`, macOS `~/.pub-cache/bin`) |
 | `marketplace add` asks for credentials or fails | check the name is exactly `flutterboy20/fledge`; or use the SSH URL; behind a proxy, `gh auth login` then `gh auth setup-git` |
 | Claude can't tap a widget | give it a `Key`, or register the custom widget in Marionette's configuration |
+| Marionette `connect` says "Version mismatch" | the app's `marionette_flutter` and the global `marionette_mcp` / `marionette_cli` differ. Upgrade the older side: `fvm flutter pub upgrade --major-versions marionette_flutter` (plus `marionette_material` / `marionette_cupertino`), or `fvm dart pub global activate marionette_mcp` and `marionette_cli`. Restart the Claude session after activating |
+| Marionette lists no buttons or fields, or reports a missing UI integration | the app uses `material_ui` / `cupertino_ui` without `marionette_material` / `marionette_cupertino` (3.5) |
+| `MarionetteBinding.ensureInitialized` throws: another binding came first | use `MarionetteBindingMixin` in that binding (3.5) |
+| Permission dialog, system picker or WebView in the flow | Marionette's native lane drives them, on macOS and Linux only (Android via adb, iOS Simulator via WebDriverAgent: https://marionette.leancode.co/docs/native). On Windows `verify` reports that step as not checked |
 | `/fledge:demo` says ffmpeg not found | `winget install ffmpeg` / `brew install ffmpeg`, new terminal |
 | Edit hook flags code that's right for your app | `// fledge:allow <reason>` on that line; for a whole check, add its id (shown in `[brackets]` after the message) to `checksOff` in `.claude/fledge.json`. Wrong stack detected: `/fledge:adapt` |
 | Session starts with "not set up for this app yet" | `/fledge:adapt` |
