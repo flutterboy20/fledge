@@ -90,6 +90,35 @@ Future<void> main() async {
     );
   });
 
+  await _case('a later fix to a task file stays with it, listed as late', (
+    r,
+  ) async {
+    r.write('lib/cart.dart', 'cart');
+    await r.run(['snapshot', _dir, '1']);
+    r.write('lib/cart.dart', 'cart, reviewed');
+    r.write('lib/fix.dart', 'fix');
+    r.write('$_dir/shop_loop.md', 'state, later');
+    final plan = await r.run(['commits', _dir]);
+    _expect(_files(plan, '#1'), ['lib/cart.dart'], 'task 1');
+    _expect(_files(plan, 'final verify'), ['lib/fix.dart'], 'final');
+    _expect(plan['late'], [
+      {'file': 'lib/cart.dart', 'task': 1},
+    ], 'late');
+  });
+
+  await _case('rule files and CLAUDE.md stay out of the commits', (r) async {
+    r.write('lib/cart.dart', 'cart');
+    await r.run(['snapshot', _dir, '1']);
+    r.write('.claude/rules/state.md', 'learned line');
+    r.write('CLAUDE.md', 'note');
+    final plan = await r.run(['commits', _dir]);
+    _expect(_files(plan, 'final verify'), [], 'final');
+    _expect(plan['excluded'], [
+      '.claude/rules/state.md',
+      'CLAUDE.md',
+    ], 'excluded');
+  });
+
   await _case('a ticket gets one commit', (r) async {
     const t = 'docs/tickets/cart-total';
     r.write('$t/loop.md', 'state');

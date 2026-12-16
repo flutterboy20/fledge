@@ -53,17 +53,18 @@ Phase `demo`. No UI changed → say so, `Demo: none`. Ticket: the before/after p
 
 ## 6. Gate B: review, then per-task commits
 Phase `gate-b`.
-1. `loop_files commits <state dir>` (ticket: `--message "<its commit message>"`) prints the plan as JSON: `commits` (message + files, in order), `shared`, `mixed`, `excluded`.
+1. `loop_files commits <state dir>` (ticket: `--message "<its commit message>"`) prints the plan as JSON: `commits` (message + files, in order), `shared`, `late`, `mixed`, `excluded`.
 2. Show the review guide **grouped by commit**, in the style of `next-task` step 5.2: most important file first, one line each, 1-2 "look closely" spots per task. Then, when there are any:
    - Shared: "`app_router.dart`: changed by #1 and #2, committed with #2."
+   - Late: "`cart_cubit.dart`: final verify fixes, committed with #2." (a task's file changed again after the last task)
    - Mixed: "`x.dart` had your own changes before the loop; they go in with #n."
-   - Left out: the `excluded` files (dirty before the loop; not touched).
+   - Left out: the `excluded` files (dirty before the loop and not touched, plus `.claude/rules/` and `CLAUDE.md`, which only the rule-lines commit in step 5 holds).
    - Rule lines: each proposed line with its file; the user says yes per line.
 3. Ask: "Review the diff in your IDE. Make these N commits?" Options: yes / change messages / I'll commit myself / stop.
 4. Yes: for each commit in order, `git add -- <files>` then `git commit -m "<message>"`. Never `git add -A` or `.`. The app's `.claude/settings.json` may ask before each `git commit`: expected, never work around it. Then `git status --short` must show none of the committed files; excluded files stay as they were.
 5. Accepted rule lines: write them now, then offer one more commit `docs(rules): lines learned in <f>` (yes needed).
 
-Commits the script plans: `docs(<f>): plan feature` (plan, tasks) · `feat(<f>): #<n> <task title>`, one per task · `fix(<f>): final verify fixes` (code changed after the last task, if any) · `docs(<f>): demo and tracker` (tracker, state file, `shots/`, `demo/`). A ticket: one commit. A file changed by two tasks goes in the later one.
+Commits the script plans: `docs(<f>): plan feature` (plan, tasks) · `feat(<f>): #<n> <task title>`, one per task · `fix(<f>): final verify fixes` (files first changed after the last task, if any; a fix to a task's file stays in that task's commit and is listed as late) · `docs(<f>): demo and tracker` (tracker, state file, `shots/`, `demo/`). A ticket: one commit. A file changed by two tasks goes in the later one.
 
 ## 7. Next step
 Ask: "Next: debrief, PR, debrief then PR, or stop?" (ticket: PR or stop).

@@ -10,8 +10,11 @@
 // differ from the snapshot before it.
 //
 // commits prints the commit plan as JSON: {"commits": [{"message", "files"}],
-// "shared", "mixed", "excluded"}. A file belongs to the last task that changed
-// it (shared: changed by more than one). Files dirty at the baseline and never
+// "shared", "late", "mixed", "excluded"}. A file belongs to the last task that
+// changed it (shared: changed by more than one). A task's file changed again
+// after the last task (final verify fixes) stays in that task's commit and is
+// listed in "late" with the task. `.claude/rules/` and `CLAUDE.md` are
+// always excluded: rule lines get their own commit after the task commits. Files dirty at the baseline and never
 // changed afterwards are excluded; dirty and changed are mixed (the commit
 // holds both). In the state dir, plan and tasks go in the first commit, the
 // rest (tracker, state file, shots, demo) in the last. Code changed after the
@@ -26,6 +29,9 @@ Usage:
   loop_files.dart commits  <state dir> [--message "<ticket commit message>"]''';
 
 const _late = -1; // owner of files first changed after the last task
+
+/// Rule files: Gate B commits accepted rule lines on their own.
+final _rules = RegExp(r'^(\.claude/rules/|CLAUDE\.md$)');
 
 Future<void> main(List<String> args) async {
   final cmd = args.isEmpty ? '' : args.first;
@@ -67,8 +73,12 @@ Future<void> main(List<String> args) async {
     }
     prev = snap;
   }
+  final lateFixes = <String, int>{}; // task file changed after the last task
   for (final p in _changed(prev, now)) {
-    owner.putIfAbsent(p, () => _late);
+    final o = owner.putIfAbsent(p, () => _late);
+    if (o != _late && !p.startsWith('$dir/') && !_rules.hasMatch(p)) {
+      lateFixes[p] = o;
+    }
   }
 
   final f = dir.split('/').last;
@@ -79,7 +89,9 @@ Future<void> main(List<String> args) async {
   final tasks = SplayTreeMap<int, List<String>>();
   for (final p in now.keys.toList()..sort()) {
     final o = owner[p];
-    if (p.startsWith('$dir/')) {
+    if (_rules.hasMatch(p)) {
+      excluded.add(p);
+    } else if (p.startsWith('$dir/')) {
       final isPlan = p == '$dir/${f}_plan.md' || p == '$dir/${f}_tasks.md';
       final bucket = ticket ? late : (isPlan ? plan : docs);
       bucket.add(p);
@@ -123,6 +135,11 @@ Future<void> main(List<String> args) async {
               now.containsKey(file) &&
               !file.startsWith('$dir/'))
             {'file': file, 'tasks': by},
+      ],
+      'late': [
+        if (!ticket)
+          for (final MapEntry(key: file, value: task) in lateFixes.entries)
+            if (now.containsKey(file)) {'file': file, 'task': task},
       ],
       'mixed': mixed,
       'excluded': excluded,
