@@ -279,6 +279,8 @@ footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; displ
     <a href="#journey">A feature's life</a>
     <a href="#ways">Existing apps</a>
     <a href="#devices">Devices</a>
+    <a href="#loop">Loop</a>
+    <a href="#reach">Deep screens</a>
     <a href="#skills">Skills</a>
     <a href="#guards">Guardrails</a>
     <a href="#evidence">PR evidence</a>
@@ -296,14 +298,14 @@ footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; displ
   <h1>fledge<span>.</span></h1>
   <p class="thesis">A Claude Code plugin that takes a Flutter app from empty folder to the Play Store, one small, verified session at a time.</p>
   <div class="facts">
-    <span class="fact"><b>14</b> skills</span>
+    <span class="fact"><b>15</b> skills</span>
     <span class="fact"><b>3</b> hooks</span>
     <span class="fact"><b>8</b> rule files</span>
-    <span class="fact"><b>2</b> agents</span>
+    <span class="fact"><b>3</b> agents</span>
     <span class="fact"><b>22</b> automatic rule checks</span>
     <span class="fact"><b>3</b> ways in</span>
     <span class="fact"><b>3</b> evals</span>
-    <span class="fact">v<b>0.8.0</b></span>
+    <span class="fact">v<b>0.10.0</b></span>
   </div>
   <div class="route" role="group" aria-label="fledge route map. Select a stop to open that skill.">
     <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg">
@@ -331,7 +333,7 @@ footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; displ
       <g class="stop help" tabindex="0" data-skill="doctor"><circle cx="560" cy="170" r="8"/><text x="575" y="175">doctor</text></g>
     </svg>
   </div>
-  <p class="route-note">Blue: the main route a feature travels; the short branch is <code>adapt</code>, the way in for an existing app. Amber dashes: small work that joins at verify. Grey: helpers called from the stops above them. Select any stop to open its guide below.</p>
+  <p class="route-note">Blue: the main route a feature travels; the short branch is <code>adapt</code>, the way in for an existing app. Amber dashes: small work that joins at verify. Grey: helpers called from the stops above them. Select any stop to open its guide below. <code>/fledge:loop</code> (0.9) walks the whole main route, plan-feature to pr, in one session.</p>
 </header>
 
 <section id="what">
@@ -358,16 +360,16 @@ footer { padding-block: 56px 48px; color: var(--muted); font-size: .85rem; displ
   </div>
   <div class="anatomy">
     <div class="part core">Claude Code session in your Flutter repo<small>CLAUDE.md with <code>&lt;important if&gt;</code> blocks: must-follow lines appear only when they apply</small></div>
-    <div class="part"><div class="when">On your command</div><h3>Skills · 14</h3><ul><li>11 you type: <code>/fledge:plan-feature</code> …</li><li>3 Claude may call itself: <code>verify</code>, <code>debug</code>, <code>figma-frames</code></li><li>Only the short description sits in context until one runs</li></ul></div>
+    <div class="part"><div class="when">On your command</div><h3>Skills · 15</h3><ul><li>12 you type: <code>/fledge:plan-feature</code> …</li><li>3 Claude may call itself: <code>verify</code>, <code>debug</code>, <code>figma-frames</code></li><li>Only the short description sits in context until one runs</li></ul></div>
     <div class="part"><div class="when">When matching files are touched</div><h3>Rules · 8 files</h3><ul><li><code>.claude/rules/</code>: architecture, state, routing, network, errors, testing, packages, principles</li><li>state, routing and network come from the stack pack that matches the app</li><li>Path-scoped, so editing a test loads testing rules</li></ul></div>
     <div class="part"><div class="when">On every edit, stop, start</div><h3>Hooks · 3</h3><ul><li>post-edit: fix, format, codegen, analyze, rule check</li><li>stop-gate: analyze + changed tests before a turn ends</li><li>session-start: open features and next task</li><li>edit + stop hooks run only with <code>"mode": "full"</code></li></ul></div>
     <div class="part"><div class="when">Before a risky tool call</div><h3>Guards</h3><ul><li><code>settings.json</code> denies edits to generated files</li><li>Asks before commit, push, reset, restore, clean, <code>rm -rf</code></li></ul></div>
-    <div class="part"><div class="when">On demand</div><h3>Agents · 2</h3><ul><li><code>flutter-reviewer</code>: read-only review of bigger diffs</li><li><code>test-writer</code>: tests for existing code, never touches production code</li></ul></div>
+    <div class="part"><div class="when">On demand</div><h3>Agents · 3</h3><ul><li><code>task-builder</code>: builds one task for <code>loop</code> in a fresh context</li><li><code>flutter-reviewer</code>: read-only review of bigger diffs</li><li><code>test-writer</code>: tests for existing code, never touches production code</li></ul></div>
     <div class="part"><div class="when">On demand (tool search)</div><h3>MCP servers</h3><ul><li>Marionette: drive the running debug app</li><li>Context7: current library docs, trigger-only</li><li>Dart MCP (official): LSP, runtime errors</li><li>Figma (yours): frames, via <code>figma-frames</code></li></ul></div>
   </div>
   <div class="card">
     <h3>Templates: the code <code>new-app</code> drops in</h3>
-    <p><code>lib/core/</code>: <code>createDio</code> with a queued auth-refresh interceptor, <code>guard()</code> → <code>Result&lt;T&gt;</code>, <code>AppFailure</code>, <code>TokenStorage</code>, get_it, one GoRouter, light + dark theme, <code>appLog()</code> (debug-only), <code>reportError()</code> (the one door to Crashlytics, Sentry or Datadog), <code>ErrorView</code> / <code>EmptyView</code>, and <code>MockApiInterceptor</code> so UI work starts before the API exists. Marionette is wired in debug builds only.</p>
+    <p><code>lib/core/</code>: <code>createDio</code> with a queued auth-refresh interceptor, <code>guard()</code> → <code>Result&lt;T&gt;</code>, <code>AppFailure</code>, <code>TokenStorage</code>, get_it, one GoRouter, light + dark theme, <code>appLog()</code> (debug-only), <code>reportError()</code> (the one door to Crashlytics, Sentry or Datadog), <code>ErrorView</code> / <code>EmptyView</code>, and <code>MockApiInterceptor</code> so UI work starts before the API exists. Debug builds can open straight on any screen with fake data (<code>START_ROUTE</code>, <code>MOCK_SCENARIO</code>, since 0.10). Marionette is wired in debug builds only.</p>
   </div>
 </section>
 
@@ -483,6 +485,72 @@ Touches: lib/features/auth/view/</pre></div>
       <p>It counts only platforms the app has folders for. An android + ios app never falls back to Chrome: web would be a different build, with no flavors and no Crashlytics. Nothing that can run the app? It says so, lists the fixes (plug in a phone, create an emulator, or add web) and verify reports "UI check skipped". It never adds a platform without your OK.</p>
       <h3>Asked once, at planning</h3>
       <p><code>plan-feature</code> asks one question ("Run on: android, then web. ok?") and writes it into the plan as <code>Run on:</code>. Every build session uses it; <code>/fledge:next-task auth --on web</code> overrides it for one session. <code>new-app</code> and <code>doctor</code> run <code>check</code>, so a missing device shows up on day one. A plugged-in phone that hasn't allowed USB debugging gets a "tap Allow" note instead of silently vanishing.</p>
+    </div>
+  </div>
+</section>
+
+<section id="loop">
+  <div class="head">
+    <div class="eyebrow">Loop · new in 0.9</div>
+    <h2>One command, plan to PR, with three gates you answer</h2>
+    <p class="lede"><code>/fledge:loop &lt;feature&gt;</code> plans with you, then builds every task by itself, each in a fresh <code>task-builder</code> context. It stops only at the gates, or when something goes wrong.</p>
+  </div>
+  <div class="flowsteps six">
+    <div class="fs"><b>1 · Plan</b><span>plan-feature's questions, or ticket's for small work. Same three files.</span></div>
+    <div class="fs"><b>2 · Gate A</b><span>All questions at once: branch (stay or new), demo type (none, screenshots + GIF, or + video), <code>.gitignore</code> line.</span></div>
+    <div class="fs"><b>3 · Tasks</b><span>No questions. Test-first, verify, 2 tries per task. Files outside a task's Touches stop the run.</span></div>
+    <div class="fs"><b>4 · Final verify</b><span>Full suite, analyze, the main flow on a fresh launch, reviewer on big diffs. A second failure stops.</span></div>
+    <div class="fs"><b>5 · Gate B</b><span>You review. Then one commit per task, late fixes listed, plus "check by hand" screens.</span></div>
+    <div class="fs"><b>6 · Gate C</b><span>Demo as picked at Gate A, then debrief, PR, both or stop. Push only on the pr skill's own ask.</span></div>
+  </div>
+  <div class="files two">
+    <div class="file"><div class="fname"><div class="fname">docs/features/local_notes/local_notes_loop.md</div>lt;f<div class="fname">docs/features/local_notes/local_notes_loop.md</div>gt;_loop.md · sample, trimmed</div><pre><b>Phase</b> gate-b
+<b>Run on</b> web     <b>Demo</b> screens
+| # | Task           | Result | Tries
+| 1 | Notes repo     | done   | 1
+| 2 | List screen    | done   | 1
+| 3 | Edit screen    | done   | 2
+<b>Check by hand</b>
+- none
+<b>Rule lines for Gate B</b>
+- retry: providers retry only on network</pre></div>
+    <div class="card">
+      <h3>Tried on a real app</h3>
+      <p>The lab's <code>notes_app</code> feature <code>local_notes</code>: 3 tasks, 5 commits after Gate B and a debrief. The run found what 0.9.1–0.9.3 fixed: late fixes stay in their task commit and are listed, rule files and CLAUDE.md never get committed, and <code>loop_files commits</code> warns when a commit imports a file that was left out. The demo caught a UX bug that the task's own verify missed.</p>
+      <h3>Never</h3>
+      <p>Commits before Gate B, pushes, merges, force-pushes, stash or reset. Rule lines wait for your yes at Gate B. Every stop ends with one message: where it stands, what to fix first, what's next, one question.</p>
+    </div>
+  </div>
+</section>
+
+<section id="reach">
+  <div class="head">
+    <div class="eyebrow">Deep screens · new in 0.10</div>
+    <h2>Decide once how to reach each screen, then never guess a tap</h2>
+    <p class="lede">verify and demo used to start on home and tap down. A screen four taps deep, or one shown only to a premium user or with empty data, got guessed taps, retries, and sometimes a "checked" that wasn't. Now plan-feature writes a <code>Reach:</code> line per screen, and verify climbs down a ladder: one try per level, never back up, and every "checked" names its file.</p>
+  </div>
+  <div class="flowsteps">
+    <div class="fs"><b>1 · Tests + golden</b><span>Always. Widget tests open the screen in code with every data shape; a golden test saves a PNG. No device.</span></div>
+    <div class="fs"><b>2 · Open on it</b><span>New-app apps: <code>START_ROUTE=/orders/42</code> + <code>MOCK_SCENARIO=orders_many</code>. One launch, one screenshot.</span></div>
+    <div class="fs"><b>3 · Recorded walk</b><span>Taps by key, as written in the plan, with a test account from the seed files. The first missing key ends it.</span></div>
+    <div class="fs"><b>4 · Not reached</b><span>Said plainly, golden PNG shown, and listed at Gate B as "check by hand".</span></div>
+  </div>
+  <div class="files two">
+    <div class="file"><div class="fname">orders_tasks.md · Reach lines</div><pre><b>Reach:</b> home
+<b>Reach:</b> open /orders/42 · data orders_many
+<b>Reach:</b> walk Orders > first order
+        · user premium (test/fixtures/users.json)
+<b>Reach:</b> tests only   <span style="color:var(--muted)">// golden pre-selected</span>
+
+<b>assets/mock_api/</b>
+  get_orders.json             <span style="color:var(--muted)">// default</span>
+  orders_empty.get_orders.json
+  get_orders_id.json          <span style="color:var(--muted)">// any id</span></pre></div>
+    <div class="card">
+      <h3>Mock only where it helps, only for that launch</h3>
+      <p><code>· data</code> is added only for API data whose endpoint isn't ready, or a state the backend can't show on demand. verify passes <code>USE_MOCK_API=true</code> for that one launch; the env file is never edited. Release builds ignore both flags. Adapted apps get no new files: they use levels 1, 3 and 4.</p>
+      <h3>Tried on a real app</h3>
+      <p>The lab's <code>reach_lab</code> (orders list, order details, About) in Chrome: 11 scenarios pass, from empty and error states to a walk with a missing key. Found on the way: Git Bash turns <code>/orders/42</code> into a Windows path (verify sets <code>MSYS_NO_PATHCONV=1</code>), and Chrome throttles windows behind others, losing half the taps (3 browser flags: 6/6 walks pass).</p>
     </div>
   </div>
 </section>
@@ -620,7 +688,11 @@ Touches: lib/features/auth/view/</pre></div>
     <div class="ver"><span class="v">0.7.0<small>finds its own device</small></span><p><code>scripts/device.dart</code> picks a phone, a running emulator, Chrome, or boots an emulator, among the app’s own platforms only. <code>plan-feature</code> asks once where to run; <code>next-task --on</code> overrides it. <code>new-app</code> and <code>doctor</code> warn when nothing can run the app.</p></div>
     <div class="ver"><span class="v">0.7.1<small>profile builds</small></span><p>Marionette and agent logs switch on for every non-release build (<code>!kReleaseMode</code>), so agents can drive <code>flutter run --profile</code> and judge real frame timing and animation smoothness. Release binaries still drop it all; crash reporting stays release-only. The repo is now public: installing needs no GitHub login.</p></div>
     <div class="ver"><span class="v">0.7.2<small>back to debug only</small></span><p>Marionette and agent logs are gated on <code>kDebugMode</code> again. No skill ran profile builds, profile mode does not run on emulators, hot reload is missing there, and screenshots cannot show jank anyway. Profile support comes back only with a skill that records a performance timeline.</p></div>
-    <div class="ver now"><span class="v">0.8.0<small>Marionette 1.0</small></span><p>Apps on <code>material_ui</code> / <code>cupertino_ui</code> get <code>marionette_material</code> / <code>marionette_cupertino</code>, or the agent would see no buttons. <code>verify</code> connects with the app's UI libraries, reads form state from the element list, and on macOS and Linux gets past permission dialogs and system pickers with the native lane. <code>doctor</code> checks that the app and the global tools run the exact same Marionette version.</p></div>
+    <div class="ver"><span class="v">0.8.0<small>Marionette 1.0</small></span><p>Apps on <code>material_ui</code> / <code>cupertino_ui</code> get <code>marionette_material</code> / <code>marionette_cupertino</code>, or the agent would see no buttons. <code>verify</code> connects with the app's UI libraries, reads form state from the element list, and on macOS and Linux gets past permission dialogs and system pickers with the native lane. <code>doctor</code> checks that the app and the global tools run the exact same Marionette version.</p></div>
+    <div class="ver"><span class="v">0.9.0<small>the loop</small></span><p><code>/fledge:loop</code> runs a feature or ticket end to end with a <code>task-builder</code> agent per task, three gates, and one commit per task only after your review. <code>scripts/loop_files.dart</code> snapshots each task and plans the commits.</p></div>
+    <div class="ver"><span class="v">0.9.1–0.9.2<small>from the first loop</small></span><p>Late fixes stay in their task's commit and are listed; rule files and CLAUDE.md stay out. Debrief diagrams avoid labels Mermaid 11 reads as a list.</p></div>
+    <div class="ver"><span class="v">0.9.3<small>fewer interruptions</small></span><p>The demo type is asked once at Gate A. Every stop ends with one closing message. <code>loop_files commits</code> warns when a commit imports a file that was left out.</p></div>
+    <div class="ver now"><span class="v">0.10.0<small>deep screens</small></span><p>A <code>Reach:</code> line per screen and a four-level ladder in verify: tests + golden, open on the screen with <code>START_ROUTE</code> + <code>MOCK_SCENARIO</code>, a recorded walk, or an honest "not reached". Mock scenarios and an any-id fallback in <code>MockApiInterceptor</code>; golden PNGs in the demo and PR; doctor copies files a synced file needs.</p></div>
   </div>
   <div class="card">
     <h3>Eval runs, 15 Nov, in order</h3>
@@ -657,12 +729,12 @@ Touches: lib/features/auth/view/</pre></div>
     <details><summary>Why Cubit by default, Bloc only with a reason?</summary><p>Most screens are request, then state. Cubit covers that with less code. Bloc earns its place with event transformers or complex streams, and the plan has to say why.</p></details>
     <details><summary>What didn't work, and what did you learn?</summary><p>The first video recorder build corrupted every file: on Windows the CLI can't be stopped early, and killing it took ffmpeg down too. The fix was to estimate the duration from measured command latency and trim the video afterwards. Also, hot restart on web keeps app state, so demos now need a fresh launch.</p></details>
     <details><summary>Does it work on an app that isn't built your way?</summary><p>Yes. <code>adapt</code> detects the app's state library, router, HTTP client and folders, and fits the rules and checks to them without touching the code. If you only want the skills, skip adapt: with no profile the hooks stay off and every skill follows the app's own code.</p></details>
-    <details><summary>What's next?</summary><p>Run the evals' no-plugin baseline to measure the gain, run <code>adapt</code> as an installed plugin on more real apps, add audit skills (security, dead code, performance), and give <code>new-app</code> an option for your own stack.</p></details>
+    <details><summary>What's next?</summary><p>Run the evals' no-plugin baseline to measure the gain, run <code>adapt</code> as an installed plugin on more real apps, add audit skills (security, dead code, performance), and run the reach ladder on an Android phone and as the installed plugin.</p></details>
   </div>
 </section>
 
 <footer>
-  <div>fledge 0.8.0 · <code>github.com/flutterboy20/fledge</code> (public) · setup guide: <code>INSTALL.md</code></div>
+  <div>fledge 0.10.0 · <code>github.com/flutterboy20/fledge</code> (public) · setup guide: <code>INSTALL.md</code></div>
   <div>New apps: Cubit (Bloc when needed) · freezed · Dio · go_router · get_it · flavors · very_good_analysis · bloc_test · mocktail · alchemist. Existing apps keep their own stack.</div>
 </footer>
 </main>
@@ -676,7 +748,7 @@ const SKILLS = [
     steps: ["Detects state, router, HTTP client, DI, models and folders from real imports, not just pubspec", "Shows one table with evidence; one reply corrects any row; asks whether the hooks go on", "Writes .claude/fledge.json and fits rules, CLAUDE.md and settings to the app's stack", "Optional: debug-log + crash wrapper, AppNetworkImage, Marionette binding", "Dry-runs the rule checks, offers to turn off a noisy one, records the analyze and test baseline"],
     out: "Rules and checks that match the app's own stack and folders, plus a baseline.", guard: "Never migrates or rewrites existing code. Never commits." },
   { id: "plan-feature", group: "Build", cmd: "/fledge:plan-feature <feature>", when: "Any feature bigger than a ticket: a new screen, endpoint or flow.",
-    steps: ["Takes the ticket, your context, test cases and Figma links", "An Explore subagent writes a 15-line code map so build sessions don't search", "Quick: ~8 questions, costliest first. Deep (--deep): every edge case, then UX, performance, security and observability pick lists", "Where to run (from what's connected and the emulators it can boot), then which test types (unit, widget, golden, integration, none)", "Splits into 3–8 vertical-slice tasks; shows the 2–3 riskiest assumptions"],
+    steps: ["Takes the ticket, your context, test cases and Figma links", "An Explore subagent writes a 15-line code map so build sessions don't search", "Quick: ~8 questions, costliest first. Deep (--deep): every edge case, then UX, performance, security and observability pick lists", "Where to run (from what's connected and the emulators it can boot), then a Reach line per screen (how verify gets there; golden pre-selected when it can't), then which test types (unit, widget, golden, integration, none)", "Splits into 3–8 vertical-slice tasks; shows the 2–3 riskiest assumptions"],
     out: "<f>_plan.md, <f>_tasks.md, <f>_tracker.md and branch feat/<f>. No code.", guard: "Writes only the tests you chose. Leaves the files uncommitted." },
   { id: "next-task", group: "Build", cmd: "/fledge:next-task [feature] [n] [--on <platforms>]", when: "Once per task, each time in a fresh session.",
     steps: ["Picks the first todo task whose dependencies are done", "Reads only the three files and the code map", "Red, green, refactor for the chosen test scenarios", "Runs verify; asks flutter-reviewer for diffs over ~5 files", "Writes a two-line handoff note; proposes a rule line if you corrected it (Learn)"],
@@ -684,8 +756,11 @@ const SKILLS = [
   { id: "ticket", group: "Build", cmd: "/fledge:ticket <rough text>", when: "Small work: a bug, a design tweak, an enhancement.",
     steps: ["Classifies it and restates it in 2–3 lines", "Size check: big work is handed to plan-feature", "Bugs go through debug; saves before.png", "Verify, then after.png and a Before | After pair", "Review guide and a suggested commit message"],
     out: "A surgical diff plus a before/after image for the PR.", guard: "Asks at most 3 questions, each with a recommended answer." },
+  { id: "loop", group: "Build", cmd: "/fledge:loop <feature|ticket> [--deep] | resume <f>", when: "You want a whole feature or ticket built while you're away, with your review before any commit.",
+    steps: ["Plans with you (plan-feature or ticket questions)", "Gate A: branch, demo type and .gitignore asked together", "Builds each task in a fresh task-builder agent: test-first, verify, 2 tries", "Final verify on the whole feature; reviewer on big diffs", "Gate B: you review, then one commit per task; check-by-hand screens listed", "Demo as picked, then debrief, PR, both or stop"],
+    out: "A finished feature: per-task commits, demo, debrief and an optional PR.", guard: "Never commits before Gate B, never pushes outside the pr skill's ask, never merges." },
   { id: "verify", group: "Check", auto: true, cmd: "verify (Claude runs it)", when: "After any code change. Claude may call it on its own.",
-    steps: ["Codegen if freezed or JSON changed", "Format, analyze (no issues allowed)", "Tests for what changed, then the full suite", "UI: picks the device (phone, emulator, Chrome, or boots an emulator), drives the flow with Marionette, reads logs, saves a screenshot to a file", "Large text 1.5×, dark mode if the app supports it, Design | Built pair if there's a frame"],
+    steps: ["Codegen if freezed or JSON changed", "Format, analyze (no issues allowed)", "Tests for what changed, then the full suite", "UI: picks the device (phone, emulator, Chrome, or boots an emulator), reaches the screen by its Reach line (tests + golden, open on it, a recorded walk, or an honest not reached), drives it with Marionette, reads logs, saves a screenshot to a file", "Large text 1.5×, dark mode if the app supports it, Design | Built pair if there's a frame"],
     out: "A checklist with the real result of each step.", guard: "No \u201cdone\u201d without a fresh check. Never weakens a test to pass." },
   { id: "debug", group: "Check", auto: true, cmd: "/fledge:debug [problem]", when: "Anything broken: failing test, crash, overflow, wrong behavior.",
     steps: ["Reads the whole error and reproduces it", "Traces view → cubit → repository → Dio to where it first goes wrong", "Compares with working code and lists every difference", "Tests one hypothesis at a time with temporary [DEBUG logs", "Fix with a regression test; removes every [DEBUG line"],
