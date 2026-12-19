@@ -36,7 +36,7 @@ No `.claude/fledge.json` (skills-only mode): stop here, there is nothing to sync
 
 Compare the app's copies with the templates (replace `{{PACKAGE}}` with the app's package name before comparing):
 - `.claude/rules/*.md` vs `templates/rules/*.md` (missing files too), and `state.md` / `routing.md` / `network.md` vs the pack named in their `<!-- fledge:pack <area>/<name> -->` line (`templates/stacks/<area>/<name>.md`). Compare what the app's copy would be: the pack's text with the app's `paths:` and the app's names for fledge's pieces (adapt step 4). A `<area>/custom` file has no template: only check it still has the sections `stacks/README.md` lists. Text between `<!-- fledge:app -->` and `<!-- /fledge:app -->` is the app's: never compare or sync it. A pack line that no longer matches the profile (`fledge:pack state/bloc` but `"state": "riverpod"`): report it, and fix by re-running `/fledge:adapt`, not by syncing.
-- `lib/core/**` and `lib/bootstrap.dart` vs `templates/lib/` (only files that exist in the templates **and** in the app: an adapted app may have only some, or none)
+- `lib/core/**` and `lib/bootstrap.dart` vs `templates/lib/` (only files that exist in the templates **and** in the app: an adapted app may have only some, or none). A template file the app lacks but a compared file imports (`core/router/start_location.dart` for `app_router.dart`) is listed too, as "new, needed by <file>", with its test from `templates/test/`.
 - `.claude/settings.json` `permissions` vs `templates/claude-settings.json`
 - `CLAUDE.md` structure vs `templates/CLAUDE.md` (its `<important if>` blocks). On sync, adopt the template's structure but keep the app's name, description, settings values and every Project note.
 - `.github/PULL_REQUEST_TEMPLATE.md` vs `templates/github/pull_request_template.md`; `.github/workflows/main.yaml` `flutter_version` matches `.fvmrc` (see `new-app` step 4)
@@ -47,7 +47,7 @@ For each file that differs, show a short summary (what the template adds or chan
 ## 3. Sync (skip with `--check-only`)
 Ask once: "Update these files to the current templates?" (list them). On yes:
 - **Rules**: take the template's (or pack's) text with the app's `paths:` and names, keep the `fledge:app` sections as they are, then re-add every project-specific line the app added (lines from the Learn step, project notes). When unsure whether a line is project-specific, keep it and say so.
-- **Core code**: apply the template's changes but keep app changes (extra interceptors, registrations, routes). Never overwrite `injection.dart` registrations or `app_router.dart` routes, and keep the app's `.withMaterialUi()` / `.withCupertinoUi()` calls and their imports in `bootstrap.dart`.
+- **Core code**: apply the template's changes but keep app changes (extra interceptors, registrations, routes). Never overwrite `injection.dart` registrations or `app_router.dart` routes, and keep the app's `.withMaterialUi()` / `.withCupertinoUi()` calls and their imports in `bootstrap.dart`. Copy the "new, needed by" files with them, so the synced file still builds.
 - **Settings**: merge `permissions` entries; keep everything else (`enabledPlugins`, the user's own rules). Drop `Write(...)` deny lines fledge added before 0.6: Claude Code never matches them (it warns at start-up), and the `Edit(...)` lines already block writes.
 - **New files** (CI, PR template, new rules, new core files): copy as is.
 - New core files that need l10n keys or assets (see `new-app` steps 3 and 4): add those too.

@@ -36,7 +36,7 @@ From the docs folder (`<f>_plan.md`, `<f>_tracker.md`, `<f>_debrief.html` if pre
 <types and scenarios from the test plan>; `fvm flutter test`: <N passed>
 
 ## Demo
-<storyboard.gif inline; then storyboard.png; each pairs/*.png; flow-preview.gif + link to flow.mp4; or "None (no UI change)">
+<storyboard.gif inline; then storyboard.png; each pairs/*.png; each golden/*.png captioned "From golden tests (not walked)"; flow-preview.gif + link to flow.mp4; or "None (no UI change)">
 
 <details><summary>Verified steps</summary>
 

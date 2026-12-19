@@ -8,6 +8,7 @@
 - Tests: {{unit: "returns Failure on 401"}} <!-- only chosen types; "none" is allowed -->
 - Depends on: none
 - Touches: {{lib/features/x/data/}}
+- Reach: {{home | open /about | open /orders/42 · data orders_many | home · data default | walk Orders > first order · user premium (test/fixtures/users.json) | tests only}} <!-- UI tasks only; `· data` only for API data that's mocked -->
 
 ## 2. {{Short title}}
 {{...}}

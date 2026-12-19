@@ -31,7 +31,7 @@ If only a feature name was given, ask once: "Paste the ticket, any developer con
   - gotchas it saw (odd patterns, missing pieces, TODOs in the area)
   Check one or two of its claims yourself. Wrong or vague? Re-run it with sharper questions instead of planning on it. The result goes into the plan's **Code map** section.
 - **Figma links** (only the linked frames): follow the `figma-frames` skill. It caches each frame in `docs/design/<slug>.md` + `.png`. The plan's **Design** section lists those files per screen, so build sessions read them instead of calling Figma again.
-- **API not ready?** Plan the first task against mock fixtures (`MockApiInterceptor` in fledge's Dio setup, a fake repository otherwise; `.claude/rules/network.md`), with a later task to switch to the real endpoint.
+- **API not ready?** Plan the first task against mock fixtures (`MockApiInterceptor` in fledge's Dio setup, a fake repository otherwise; `.claude/rules/network.md`), with a later task to switch to the real endpoint. That task also drops `· data default` from the `Reach:` lines of screens on that endpoint (scenarios for states the backend can't show stay).
 
 ## 3. Grill
 **Mode.** `--deep` in the arguments → Deep (it is a flag, not part of the feature name). Otherwise the first question is the mode, with your pick from the ticket: **Quick** for small or clear tickets, **Deep** for new flows, money, auth or user data, or vague tickets. For example: "Mode: Quick (small, clear ticket). Reply ok, or deep."
@@ -56,6 +56,19 @@ Run `fvm dart "${CLAUDE_SKILL_DIR}/../../scripts/device.dart" check` from the ap
 - The answer becomes the plan's `Run on:` line, platforms only: `Run on: android, web` or `Run on: any`. Build sessions use it for every run; `/fledge:next-task <f> --on web` overrides it for one session.
 - Nothing can run the app (`check` exit 1): show its options, write `Run on: any`, and add a risk line: "No device yet: UI checks will be skipped until one is set up."
 
+## 4b. Reach each screen (one question; skip when no screen changes)
+A screen deep in the app, or one that needs a certain user or data, can't be found by tapping around. Decide here how `verify` and `demo` get to each new or changed screen. One message with a suggested line per screen; "ok" accepts:
+- `Reach: home`: the start screen, or one obvious tap from it.
+- `Reach: open <path>`: debug runs open straight on the screen (`START_ROUTE`). Offer it only when `lib/core/env/env.dart` has `startRoute` (apps made with new-app; `/fledge:doctor` adds it to older ones).
+- `Reach: walk <taps, by key or visible text> · user <who> (<seed file>)`: fixed taps from the start screen, with a test account from the project's seed or fixture files. Name the file, never the password. No such account: suggest `tests only`.
+- `Reach: tests only`: no device check; the golden image is the screen's picture (step 5 pre-selects golden for it).
+
+**Data: mock or not, per screen** (apps with `MockApiInterceptor`). Add `· data <scenario>` or `· data default` to a `home`, `open` or `walk` line only when the screen's data comes from the API through Dio and:
+- the endpoint isn't ready yet (this plan's "API not ready"): `data default`, or a scenario when one data shape matters;
+- or the endpoint exists but the dev backend can't show the state on demand (empty list, an error, a premium user): `data <scenario>` for that check.
+No `data` part when the screen's data is static or local (constants, assets, settings, local storage) or comes from an endpoint that already works: that run uses the real dev backend. Mock is per launch (`verify` step 5); nobody edits `USE_MOCK_API` in the env file for it. A scenario needs `mockScenario` in `env.dart`. Scenario fixtures are `assets/mock_api/<scenario>.<fixture>.json` (`network.md`); the task that builds the screen adds the ones it names, and the default fixture for each endpoint the screen calls (one `get_orders_id.json` covers every order id).
+For example: "Order details: `Reach: open /orders/42 · data orders_many` (orders API not ready). About page: `Reach: open /about` (static text, no mock). Refund dialog: `Reach: tests only` (needs a paid order the mock can't make yet). ok?" The lines go on the UI tasks in step 6.
+
 ## 5. Choose the tests (always ask, last question)
 Ask which test types this feature gets. Let the user pick several, or none:
 - **Unit**: repository and state logic (tools per `state.md` › Tests and `network.md` › Tests)
@@ -63,14 +76,14 @@ Ask which test types this feature gets. Let the user pick several, or none:
 - **Golden**: pixel snapshots of key screens (`alchemist`), light + dark
 - **Integration**: full flow on a device (`integration_test`)
 
-Recommend based on the feature (usually unit + widget; golden only for screens that must not drift visually; integration only for critical flows like login or checkout). Then confirm the scenarios: the user's own test cases first, plus at most 3 you suggest, which they can drop.
+Recommend based on the feature (usually unit + widget; golden for screens that must not drift visually, and pre-selected for every `Reach: tests only` screen, which the user can still drop; integration only for critical flows like login or checkout). Then confirm the scenarios: the user's own test cases first, plus at most 3 you suggest, which they can drop.
 Write only what was chosen. Never add test types or scenarios the user didn't pick.
 
 ## 6. Split into tasks
 - 3 to 8 tasks (Deep: up to 10). Each one fits in one session and ends with something testable.
 - Deep: picked suggestions become their own tasks after the core tasks, never mixed into them.
 - Prefer vertical slices: the first task should be the thinnest path that works end to end where possible (for example: repository + state holder + bare screen for the happy path), then add edges.
-- Each task lists **Done when** (checks a session can run), **Tests** (only the chosen types and the scenarios that belong to this task, or "none"), **Depends on** (task numbers or none), **Touches** (folders).
+- Each task lists **Done when** (checks a session can run), **Tests** (only the chosen types and the scenarios that belong to this task, or "none"), **Depends on** (task numbers or none), **Touches** (folders), and for UI tasks **Reach** (from step 4b).
 
 ## 7. Write the files
 Create `docs/features/<feature>/` with, based on `${CLAUDE_SKILL_DIR}/templates/`:

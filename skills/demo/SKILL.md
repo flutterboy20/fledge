@@ -19,6 +19,7 @@ What it builds, all in the demo folder:
 | `steps.md` | every command with its real result + app log check, written by the script | pasted as "Verified steps" |
 | `pairs/*.png` | Before \| After, Design \| Built | inline |
 | `flow.mp4`, `flow-preview.gif` (`--video`) | real recording of the run, trimmed | GIF inline, MP4 linked |
+| `golden/*.png` | golden images of `Reach: tests only` screens (not walked) | inline, captioned |
 
 ## 1. Check
 - The app has a Marionette binding (`MarionetteBinding` in `main`, debug builds only). None (usual in apps fledge didn't set up): demo drives the app through it, so offer to add it (`${CLAUDE_SKILL_DIR}/../../INSTALL.md` 3.5) with the user's OK, and stop until it's there.
@@ -27,7 +28,8 @@ What it builds, all in the demo folder:
 - Read the plan's goal and acceptance criteria (or the ticket). The flow shows those, in the order a user meets them: 3-8 steps.
 
 ## 2. Start the app fresh
-Pick the device and start the development build in the background as `verify` step 5 says (`scripts/device.dart pick`, then `flutter run -d <id>`, `--flavor` only when the script says `flavor: true`) and read the `ws://…/ws` URI from its output. **Fresh launch every time**: state left from an earlier run makes the captions lie (Marionette's `hot-restart` doesn't reset state on web).
+Pick the device and start the development build in the background as `verify` step 5 says (`scripts/device.dart pick`, then `flutter run -d <id>`, `--flavor` only when the script says `flavor: true`) and read the `ws://…/ws` URI from its output. Launch with the flags of the flow's first screen's `Reach:` line, as `verify` step 5 says: `open <path>` adds `START_ROUTE`, a `· data` part adds `USE_MOCK_API=true` (and `MOCK_SCENARIO`) for this launch only. **Fresh launch every time**: state left from an earlier run makes the captions lie (Marionette's `hot-restart` doesn't reset state on web).
+Screens with `Reach: tests only` stay out of the flow: copy their golden images to `<demo dir>/golden/<screen>.png` (the `pr` skill shows them). No golden image: say so; the screen is on the loop's "Check by hand" list.
 
 ## 3. Write `flow.json`
 Find the keys once: `marionette --uri <ws> get-interactive-elements` (or the MCP tool). Prefer `--key`; use `--text` only for widgets without a key, and suggest adding a `ValueKey`.

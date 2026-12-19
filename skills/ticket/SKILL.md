@@ -17,7 +17,7 @@ If the ticket text is empty, ask the user to paste it (text, screenshot, or both
 - Classify it: **bug**, **design**, or **enhancement**.
 - Find the code involved. Read `CLAUDE.md` and the matching `.claude/rules/`.
 - A figma.com link in the ticket: follow the `figma-frames` skill (cached in `docs/design/`). That frame is the expected result.
-- Restate the ticket in 2-3 lines: what changes, where, and how we'll know it's done.
+- Restate the ticket in 2-3 lines: what changes, where, and how we'll know it's done. UI not on the start screen: add a `Reach:` line (the options and the mock-or-not rule in `${CLAUDE_SKILL_DIR}/../plan-feature/SKILL.md` step 4b) and confirm it with the restatement; `before.png` and `verify` use it.
 - Propose the tests in one line, with a recommendation, for example: "Tests: unit regression test for the bug (also possible: widget, golden, integration, none)". Use any test cases the user gave. Write only what they confirm.
 - Ask only what's missing and can't be found in the code. At most 3 questions, each with your recommended answer.
 

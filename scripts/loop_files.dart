@@ -10,7 +10,7 @@
 // differ from the snapshot before it.
 //
 // commits prints the commit plan as JSON: {"commits": [{"message", "files"}],
-// "shared", "late", "mixed", "excluded"}. A file belongs to the last task that
+// "shared", "late", "mixed", "excluded", "needs"}. A file belongs to the last task that
 // changed it (shared: changed by more than one). A task's file changed again
 // after the last task (final verify fixes) stays in that task's commit and is
 // listed in "late" with the task. `.claude/rules/` and `CLAUDE.md` are
@@ -19,6 +19,8 @@
 // holds both). In the state dir, plan and tasks go in the first commit, the
 // rest (tracker, state file, shots, demo) in the last. Code changed after the
 // last task gets its own commit. A ticket (no <f>_tasks.md) gets one commit.
+// "needs" lists excluded files that a committed Dart file imports (package or
+// relative import, export, part): a fresh checkout may not build without them.
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
@@ -126,6 +128,12 @@ Future<void> main(List<String> args) async {
           if (docs.isNotEmpty)
             {'message': 'docs($f): demo and tracker', 'files': docs},
         ];
+  final needs = _needs(
+    root,
+    (await _git('.', ['rev-parse', '--show-prefix'])).trim(),
+    [for (final c in commits) ...c['files'] as List<String>],
+    excluded.toSet(),
+  );
   stdout.writeln(
     const JsonEncoder.withIndent('  ').convert({
       'commits': commits.where((c) => (c['files'] as List).isNotEmpty).toList(),
@@ -143,8 +151,53 @@ Future<void> main(List<String> args) async {
       ],
       'mixed': mixed,
       'excluded': excluded,
+      'needs': [
+        for (final MapEntry(key: file, value: by) in needs.entries)
+          {'file': file, 'by': by},
+      ],
     }),
   );
+}
+
+/// Excluded files ([left]) that a [committed] Dart file imports, exports or
+/// has as a part, each with the committed files that use it. [prefix] is the
+/// app folder inside the repo (`git rev-parse --show-prefix`, often empty).
+SplayTreeMap<String, List<String>> _needs(
+  String root,
+  String prefix,
+  List<String> committed,
+  Set<String> left,
+) {
+  String read(String p) {
+    final file = File('$root/$p');
+    return file.existsSync() ? file.readAsStringSync() : '';
+  }
+
+  final name = RegExp(
+    r'^name:\s*(\S+)',
+    multiLine: true,
+  ).firstMatch(read('${prefix}pubspec.yaml'))?[1];
+  final directive = RegExp(
+    r'''^\s*(?:import|export|part)\s+['"]([^'"]+)['"]''',
+    multiLine: true,
+  );
+  final needs = SplayTreeMap<String, List<String>>();
+  for (final file in committed.where((p) => p.endsWith('.dart'))) {
+    for (final m in directive.allMatches(read(file))) {
+      final uri = m[1]!, own = 'package:$name/';
+      final String target;
+      if (name != null && uri.startsWith(own)) {
+        target = '${prefix}lib/${uri.substring(own.length)}';
+      } else if (uri.contains(':')) {
+        continue; // dart: and other packages
+      } else {
+        final folder = file.substring(0, file.lastIndexOf('/') + 1);
+        target = _segments('$folder$uri').join('/');
+      }
+      if (left.contains(target)) (needs[target] ??= []).add(file);
+    }
+  }
+  return needs;
 }
 
 /// Every changed, deleted and untracked path (repo-relative) to its blob
@@ -208,21 +261,22 @@ Map<int, String> _titles(File tasks) => {
     int.parse(m[1]!): m[2]!,
 };
 
+/// [p]'s segments with `.` and `..` resolved, `\` read as `/`.
+List<String> _segments(String p) {
+  final out = <String>[];
+  for (final s in p.replaceAll(r'\', '/').split('/')) {
+    if (s == '..' && out.isNotEmpty) {
+      out.removeLast();
+    } else if (s.isNotEmpty && s != '.') {
+      out.add(s);
+    }
+  }
+  return out;
+}
+
 /// [path] relative to the repo [root], with `/` separators.
 String _relative(String path, String root) {
-  List<String> parts(String p) {
-    final out = <String>[];
-    for (final s in p.replaceAll(r'\', '/').split('/')) {
-      if (s == '..' && out.isNotEmpty) {
-        out.removeLast();
-      } else if (s.isNotEmpty && s != '.') {
-        out.add(s);
-      }
-    }
-    return out;
-  }
-
-  final abs = parts(Directory(path).absolute.path), top = parts(root);
+  final abs = _segments(Directory(path).absolute.path), top = _segments(root);
   bool same(int i) => Platform.isWindows
       ? abs[i].toLowerCase() == top[i].toLowerCase()
       : abs[i] == top[i];

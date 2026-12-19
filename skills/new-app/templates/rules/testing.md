@@ -15,7 +15,7 @@ Chosen tests are written first: write the failing test, run it, see it fail for 
 | Unit: repository | `network.md` › Tests (fledge default: `mocktail` mock of `Dio`) | success maps to model, each failure maps to the right `AppFailure` |
 | Unit: state | `state.md` › Tests (fledge default: `bloc_test` + mocked repository) | the exact sequence of states for each public method |
 | Widget | `testWidgets` with the state holder faked as `state.md` › Tests says | each state renders the right thing; taps call the right method |
-| Golden | `alchemist`, tag `golden` | the chosen screens; light + dark |
+| Golden | `alchemist`, tag `golden` | the chosen screens; light + dark. plan-feature pre-selects it for screens with `Reach: tests only`, whose golden image is their only picture |
 | Integration | `integration_test` in `integration_test/` | the chosen end-to-end flows on a device |
 
 - Mirror `lib/` paths under `test/` (`lib/features/auth/cubit/login_cubit.dart` → `test/features/auth/cubit/login_cubit_test.dart`). An app without tests yet: start that mirror with the first test.

@@ -14,6 +14,7 @@ A general-purpose subagent, in `fledge-lab/fledge_demo` on Windows: `device.dart
 - `loop_files.dart commits` also plans `fix(<f>): final verify fixes` for code first changed after the last task, prints `mixed` (dirty before the loop and changed by a task), and takes `--message` for a ticket's one commit.
 - State file template has a "Rule lines for Gate B" section, so Learn lines survive a resume. Accepted lines are written after the commits, with one extra commit offered.
 - A ticket's `task-builder` follows `ticket` steps 3-4 (before/after pair) instead of `next-task`.
+- 0.9.3 (after the first real run): the demo type (none / screenshots + GIF / + video) is asked at Gate A, not after the final verify, so nothing waits for the user between Gate A and Gate B. Every stop and the finish end with one closing message (where it stands, fix first, next options, one question). `loop_files commits` prints `needs`: left-out files a commit imports.
 Source idea: "How to Create Loops with Claude Code" (Youssef Hosni, Level Up Coding, June 2026): a loop = trigger, context, action, verification, state, decision; start read-heavy, gate every outward action, keep a state file, cap retries.
 
 ## What it is

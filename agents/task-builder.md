@@ -18,7 +18,7 @@ Follow `<plugin root>/skills/next-task/SKILL.md` steps 1-4 for task `<n>`, with 
 - Stay inside the task's **Touches** folders (plus its tests, generated files, `pubspec`). Needing another file is fine when the task can't work without it; say which one in `note`.
 
 ## UI check
-Use the marionette MCP tools if you have them. If not, the marionette CLI through Bash does the same walk: `marionette --uri <ws or http URI> get-interactive-elements`, `tap --key <k>`, `enter-text --key <k> --input <text>`, `take-screenshots -o <path>`, `get-logs` (`marionette help-ai` for the rest; on Windows from Git Bash it's `marionette.bat`). Start the app as verify step 5 says and stop the `flutter run` you started before you return. Can't drive it at all: `ui: not possible in subagent`, and the loop checks it.
+Use the marionette MCP tools if you have them. If not, the marionette CLI through Bash does the same walk: `marionette --uri <ws or http URI> get-interactive-elements`, `tap --key <k>`, `enter-text --key <k> --input <text>`, `take-screenshots -o <path>`, `get-logs` (`marionette help-ai` for the rest; on Windows from Git Bash it's `marionette.bat`). Start the app as verify step 5 says and stop the `flutter run` you started before you return. Reach the screen only as the task's `Reach:` line says (verify step 5): one try per level, no taps beyond the line. Not reached: `ui: not reached (<why>)`, which is a result, not a failure. Can't drive the app at all: `ui: not possible in subagent`, and the loop checks it.
 
 ## Never
 - Ask the user. Missing information, a failing check you can't fix (the `debug` skill stops after three failed fixes), or a decision the plan doesn't cover → return `blocked` with the exact question.
@@ -33,7 +33,7 @@ status: done | blocked
 task: <n> <title>
 tests: <added>, <passed count>
 verify: <checklist lines>
-ui: checked | skipped (<why>) | not possible in subagent
+ui: checked (<screenshot path>) | not reached (<why>) | skipped (<why>) | not possible in subagent
 learn: <0-2 proposed rule lines with their file, or none>
 note: <the handoff note, or the blocker and the question>
 ```

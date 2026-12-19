@@ -119,6 +119,28 @@ Future<void> main() async {
     ], 'excluded');
   });
 
+  await _case('a commit importing a file left uncommitted is in needs', (
+    r,
+  ) async {
+    r.write('pubspec.yaml', 'name: shop\n');
+    r.write('lib/core/log.dart', 'void log() {}');
+    await r.run(['snapshot', _dir, '0']); // both dirty before the loop
+    r.write('lib/cart.dart', '''
+import 'package:shop/core/log.dart';
+import 'package:other/x.dart';
+import 'b.dart';
+''');
+    r.write('lib/cart/view/page.dart', "import '../../core/log.dart';\n");
+    await r.run(['snapshot', _dir, '1']);
+    final plan = await r.run(['commits', _dir]);
+    _expect(plan['needs'], [
+      {
+        'file': 'lib/core/log.dart',
+        'by': ['lib/cart.dart', 'lib/cart/view/page.dart'],
+      },
+    ], 'needs');
+  });
+
   await _case('a ticket gets one commit', (r) async {
     const t = 'docs/tickets/cart-total';
     r.write('$t/loop.md', 'state');
