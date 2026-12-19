@@ -91,3 +91,5 @@ Every way out gets the same closing message: a stop (a task blocked twice, a sec
 - End with one question: the recommended next step.
 
 Every message that ends a turn with changed files names the planned commit messages (Gate A: `docs(<f>): plan feature`; a stop: `feat(<f>): #<n> <title>` for the open task). The stop-gate hook asks for one; this answers it without changing the hook.
+
+A stop with red checks (a blocked task, a second failed verify): name what is red under **Where it stands**. The stop-gate still sends you back once with the analyze/test output. The tries are spent, so fix nothing: send the closing message again, saying the red is why the loop stopped.

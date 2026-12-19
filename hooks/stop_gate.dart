@@ -1,10 +1,12 @@
 // fledge Stop hook, two checks before Claude ends a turn:
 //
-// 1. Green: with Dart changes in the working tree, run analyze and the tests
-//    for the changed files. Red: Claude is sent back once to fix them; still
-//    red on the next stop, the turn ends and the user sees what is red. A
-//    green result is cached (.dart_tool/fledge/stop_gate.txt), so turns that
-//    change nothing cost nothing.
+// 1. Green: when this turn edited a Dart file (lib/, test/), run analyze and
+//    the tests for the changed files. Red: Claude is sent back once to fix
+//    them (or, when it is red on purpose, to say so); still red on the next
+//    stop, the turn ends and the user sees what is red. A turn that edited
+//    no Dart file is not checked, so red work the user left in the tree
+//    never blocks an unrelated reply. A green result is cached
+//    (.dart_tool/fledge/stop_gate.txt).
 // 2. Review handoff: if this turn changed files, the last reply must suggest
 //    a conventional commit message (fledge never commits by itself). If it
 //    doesn't, Claude is sent back once to add it.
@@ -37,28 +39,38 @@ Future<void> main() async {
   final files = await changedFiles(root);
   if (files == null) exit(0); // Not a git repo.
 
-  // Did this turn touch the working tree? Compare with the last stop (or
-  // with session start, which records it too).
+  // Which files did this turn touch? Compare each one with the last stop
+  // (or with session start, which records it too). No record: all of them.
   final state = await stateFile(root, 'worktree.txt');
   final now = signatureOf(root, files);
   final before = state != null && state.existsSync()
-      ? state.readAsStringSync()
+      ? LineSplitter.split(state.readAsStringSync()).toSet()
       : null;
-  final changedThisTurn = files.isNotEmpty && before != now;
+  final touched = [
+    for (final p in files)
+      if (before == null || !before.contains(signatureOf(root, [p]))) p,
+  ];
+  final changedThisTurn = touched.isNotEmpty;
 
-  final problems = await _greenCheck(root, files);
+  final problems = touched.any(_isSource)
+      ? await _greenCheck(root, files)
+      : null;
   if (problems != null) {
+    // Remembered only after the retry, so the retry still sees this turn's
+    // changes, and the next turn starts from here.
+    if (retried) _remember(state, now);
     _respond(
       retried,
       block:
           'fledge stop-gate: the changed Dart files are not green yet. '
           'Find the cause (debug skill), fix it, and re-run the check. '
-          "Don't weaken tests or silence lints.\n\n$problems",
-      report:
-          'fledge stop-gate: still red after one fix attempt. '
-          'Not done yet:\n\n$problems',
+          "Don't weaken tests or silence lints. Red on purpose (a "
+          '/fledge:loop stop, or the user asked for a failing test or to '
+          "leave it red): don't fix anything; end your reply with what is "
+          'red and why.\n\n$problems',
+      report: 'fledge stop-gate: still red. Not done yet:\n\n$problems',
     );
-    exit(0); // Worktree not remembered: the next stop checks again.
+    exit(0);
   }
 
   if (changedThisTurn && !retried && !_suggestsCommit(input)) {
